@@ -23,9 +23,10 @@ Bootstrap Icons 1.11.3 (jsDelivr CDN), one shared stylesheet and one small scrip
 | `admin_requests.html` | 5.5b Pending requests (approve / reject) |
 | `admin_reports.html` | 5.5c Reservation report |
 | `admin_venues.html` | 5.6 Venues & blocked periods |
+| `admin_users.html` | 5.7 Users (account management by administrators; there is no self-registration) |
 | `assets/app.css` | Shared styles. All colours are CSS variables in `:root` (brand, neutrals, the 4 status colours, timeline colours) |
 | `assets/app.js` | Demo-only behaviour: mockup states, client-side validation, toasts, sortable headers, character counter, password toggle |
-| `screenshots/` | 34 PNGs: every screen and key state at 1440 px, two at 390 px phone width, and the storyboard |
+| `screenshots/` | 38 PNGs: every screen and key state at 1440 px, two at 390 px phone width, and the storyboard |
 | `tools/screenshot.mjs` | Re-creates all screenshots with the Google Chrome already installed (Node 22+, no packages) |
 
 ## Shared layout (every page)
@@ -34,7 +35,7 @@ Bootstrap Icons 1.11.3 (jsDelivr CDN), one shared stylesheet and one small scrip
 |---|---|---|
 | Navbar | Brand mark (no university logo), role-based menu, active page highlighted (white tint + yellow underline, `aria-current="page"`), user name + role pill, Logout. Collapses to a menu button below 992 px. | `/WEB-INF/jspf/navbar_applicant.jspf`, `navbar_admin.jspf`, `navbar_public.jspf` (login) |
 | Applicant menu | Venues, My Reservations | |
-| Admin menu | Dashboard, Requests (pending count badge), Venues & Blocked Periods, Reports | |
+| Admin menu | Dashboard, Requests (pending count badge), Venues & Blocked Periods, Users, Reports | |
 | Breadcrumbs + page title | On every page except login (a trail above the login page would have nothing to link to) | inside each view |
 | Footer | Copyright line + "dummy data" note | `/WEB-INF/jspf/footer.jspf` |
 
@@ -167,6 +168,19 @@ Each screen can show several states for review and screenshots:
 | Delete modal | Confirm with "cannot be undone" (state `blockeddelete`) |
 | Toasts | After save / deactivate / delete (state `saved` shows one) |
 
+### 5.7 Users: `admin_users.html`
+**Flow 3e, steps 3e.1–3e.12** · Next: Dashboard
+
+| Component | Notes |
+|---|---|
+| Users table | Name ("You" on your own row), email, phone, role badge (Administrator / Applicant), Active/Inactive badge, created date. Search, role filter, sortable headers |
+| Add / Edit modal | Full name, email (unique, used to log in), phone (optional), role, Active switch. Adding also asks for a first password + confirm (8–72 characters with a letter and a number); editing hides the password fields |
+| Email already registered | Error summary + field message (state `emailtaken`) |
+| Reset password modal | New password + confirm; stored as a BCrypt hash (state `resetpw`) |
+| Deactivate modal | Soft delete: the user cannot log in and is logged out at their next click; reactivate any time (state `deactivate`) |
+| Safety rules | An administrator cannot remove their own admin role or deactivate themself (own Deactivate button disabled) |
+| No registration | The login page has no sign-up link: only administrators create accounts |
+
 ---
 
 ## Where each later system-rubric item is shown
@@ -175,9 +189,9 @@ Each screen can show several states for review and screenshots:
 |---|---|
 | Dual-layer validation | Browser checks (HTML5 + regex, `is-invalid`) on every form; server-style errors in 5.1 (invalid / inactive), 5.3 (server error summary), 5.6 (code exists, overlap) |
 | Role-based navigation + active state + breadcrumbs | Applicant navbar (5.2–5.4), admin navbar (5.5–5.6), breadcrumbs on every page except login |
-| Confirmation modals (no `confirm()`) | Submit (5.3), cancel (5.4), approve and reject (5.5b), deactivate and delete (5.6) |
+| Confirmation modals (no `confirm()`) | Submit (5.3), cancel (5.4), approve and reject (5.5b), deactivate and delete (5.6), deactivate user (5.7) |
 | Success toasts | 5.4 submitted / cancelled, 5.5a welcome, 5.5b approved / rejected, 5.6 saved / deactivated / deleted |
-| Searchable / sortable / paginated tables | 5.4, 5.5c, 5.6 (5.5b list is searchable) |
+| Searchable / sortable / paginated tables | 5.4, 5.5c, 5.6, 5.7 (5.5b list is searchable) |
 | Responsive layout | All pages checked at 390 px: no page-level sideways scroll; wide tables scroll inside their card |
 | Accessibility basics | Labels on every field, `aria-current`, `aria-live` results, status icons + text, keyboard-sortable headers, visible focus ring |
 

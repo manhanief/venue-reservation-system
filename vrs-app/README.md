@@ -14,6 +14,7 @@ The database scripts are in `../csc584_database/`.
 | 2 | Venue detail + availability check, 3-step reservation form (submit = Pending), My Reservations + cancel | **Done** |
 | 3 | Admin dashboard, requests (approve in a transaction with re-check / reject with remarks) | **Done** |
 | 4 | Admin venues + blocked periods CRUD, report (filters, sort, 10-row pages, print) | **Done** |
+| 5 | Admin **Users** page: add accounts (no self-registration), edit role, reset password, deactivate | **Done** |
 
 All screens from the mockups are built.
 
@@ -70,13 +71,14 @@ Builds the WAR and runs it in a private Tomcat on http://localhost:8088/vrs/ (st
 ```text
 src/main/java/vrs/
   controller/   Servlets (one per page/action): Login, Logout, VenueList, VenueDetail, ReservationForm,
-                MyReservations, CancelReservation, AdminDashboard, AdminRequests, AdminVenues, AdminReport
+                MyReservations, CancelReservation, AdminDashboard, AdminRequests, AdminVenues, AdminReport,
+                AdminUsers
   service/      Business rules: AuthService (BCrypt login), VenueService, AvailabilityService (check +
                 suggestions), ReservationService (submit / cancel in transactions), SlotRequest (validation),
                 RequestReviewService (approve / reject in transactions), VenueAdminService,
-                BlockedPeriodService (overlap check after locking the venue)
+                BlockedPeriodService (overlap check after locking the venue), UserAdminService
   dao/          JDBC with PreparedStatement only: UserDao, VenueDao, ScheduleDao, ReservationDao, AdminDao,
-                VenueAdminDao, BlockedPeriodDao, ReportDao
+                VenueAdminDao, BlockedPeriodDao, ReportDao, UserAdminDao
   model/        User, AuthUser (session), Venue, BusySlot (+ the overlap rule), Reservation, TimelineItem, BlockedPeriod
   filter/       SecurityHeadersFilter -> AuthFilter -> CsrfFilter (order set in web.xml)
   util/         ConnectionFactory, Validator, Flash (toast after redirect), AppClock, AppLifecycle
@@ -116,6 +118,9 @@ src/test/java/     JUnit 5 tests (mvn test)
 | Blocked period cannot overlap an Approved reservation; checked after locking the venue row (same lock as approval) | `BlockedPeriodService` |
 | Form errors in a modal: the page comes back with the modal open, values kept, messages under the fields | `AdminVenuesServlet`, `venues.jsp` |
 | Report: filters, summary (total, approved, approved hours), whitelisted sort, 10-row pages; print view with all rows | `ReportDao`, `AdminReportServlet` |
+| No self-registration: only administrators create accounts; email unique (any case); password rule 8–72 with a letter and a number; BCrypt | `UserAdminService` |
+| An administrator cannot remove their own admin role or deactivate themself | `UserAdminService` |
+| A deactivated user, or one whose role changed, is logged out at their next request | `AuthFilter` |
 
 ## 5. Tests
 
@@ -133,4 +138,7 @@ src/test/java/     JUnit 5 tests (mvn test)
     HTML escaped, deactivate hides the venue from applicants and blocks approval, reactivate, blocked period overlap /
     order / past / reason rules, add-edit-delete, applicant sees a new block at once, CSRF and role checks, report
     totals, pages, filters, sorting that keeps filters, bad input ignored, date-range error, print view).
+  - Users: 24 passed (list, filters, duplicate email any case, weak / mismatched password, invalid email, add with BCrypt,
+    new user can log in, role change and deactivation end the old session at the next click, reset password, reactivate,
+    cannot demote or deactivate yourself, CSRF and role checks, no public registration page).
   - Plus a headless-browser check that Edit / Add / Deactivate / Delete buttons fill their modals correctly.

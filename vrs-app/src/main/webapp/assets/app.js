@@ -49,6 +49,11 @@
           const other = document.getElementById(el.dataset.after);
           el.setCustomValidity(el.value && other && other.value && el.value <= other.value ? "order" : "");
         });
+        // data-same-as="otherId": confirm-password field must equal the other field
+        form.querySelectorAll("[data-same-as]").forEach((el) => {
+          const other = document.getElementById(el.dataset.sameAs);
+          el.setCustomValidity(other && !other.closest(".d-none") && el.value !== other.value ? "mismatch" : "");
+        });
         // data-after-or-equal="otherId": this date must not be before the other one (report To >= From)
         form.querySelectorAll("[data-after-or-equal]").forEach((el) => {
           const other = document.getElementById(el.dataset.afterOrEqual);
@@ -163,6 +168,12 @@
           else el.value = v;
         });
         if (b.dataset.title) modal.querySelector(".js-title").textContent = b.dataset.title;
+        // Fields only used when adding (e.g. the first password): hidden and not required when editing
+        const adding = !data.userId;
+        modal.querySelectorAll(".js-new-only").forEach((box) => {
+          box.classList.toggle("d-none", !adding);
+          box.querySelectorAll("input").forEach((i) => { i.required = adding; if (!adding) i.value = ""; });
+        });
       });
     });
   }

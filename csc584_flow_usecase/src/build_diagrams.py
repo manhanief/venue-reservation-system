@@ -365,15 +365,16 @@ def flow_2():
 # Flow 3: administrator (requests, venues, blocked periods, report)
 # =====================================================================
 def flow_3():
-    d = Diagram("Flow 3: Administrator: requests, venues, blocked periods and report",
-                "One swimlane per admin module. Every lane returns to the dashboard through connector D.",
-                cw=260, rh=110, mx=135, my=130, width=2880, height=1520)
+    d = Diagram("Flow 3: Administrator: requests, venues, blocked periods, report and users",
+                "One swimlane per admin module. Every lane returns to the dashboard through connector D. Only administrators create accounts.",
+                cw=260, rh=110, mx=135, my=130, width=3660, height=1520)
     N, E = d.node, d.edge
     top = 2.62
     d.lane("(a) Requests", 0, 2, top, 12.25)
     d.lane("(b) Venues", 3, 5, top, 12.25)
     d.lane("(c) Blocked periods", 6, 8, top, 12.25)
     d.lane("(d) Report", 9, 10, top, 12.25)
+    d.lane("(e) Users (no self-registration)", 11, 13, top, 12.25)
     N("s", "term", "Start: admin logged\nin (Flow 1)", 5, 0, "3.1")
     N("dash", "io", "Admin Dashboard: KPIs,\npending + upcoming blocks", 5, 1, "3.2")
     N("cD", "conn", "D", 7, 1)
@@ -467,6 +468,30 @@ def flow_3():
     E("d6", "d4", "r", "r", "Sort / page /\nsearch",
       via=[(d.nodes["d3"]["x"], d.nodes["d6"]["y"]), (d.nodes["d3"]["x"], d.nodes["d4"]["y"])])
     E("d6", "d7", label="Print"); E("d7", "dD")
+    # (e) Users: account management (only administrators create accounts)
+    N("e1", "io", "Users table: role +\nActive/Inactive badges", 12, r, "3e.1")
+    N("e2", "dec", "Action?", 12, r + 1, "3e.2")
+    N("e3", "io", "Add / Edit modal (first\npassword when adding)", 12, r + 2, "3e.3")
+    N("e4", "dec", "Valid? (email, role,\npassword rule)", 12, r + 3, "3e.4")
+    N("e5", "err", "Inline errors;\nmodal stays open", 11, r + 3, "3e.5")
+    N("e6", "dec", "Email unique and\nnot own role/status?", 12, r + 4, "3e.6")
+    N("e7", "err", "\"Already registered\" /\n\"cannot change yourself\"", 11, r + 4, "3e.7")
+    N("e8", "proc", "INSERT (BCrypt hash)\nor UPDATE user", 12, r + 5, "3e.8")
+    N("e9", "io", "Reset password or\nDeactivate modal", 13, r + 2, "3e.9")
+    N("e10", "dec", "Valid and not\nown account?", 13, r + 3, "3e.10")
+    N("e11", "proc", "UPDATE password_hash\nor account_status", 13, r + 4, "3e.11")
+    N("e12", "proc", "Toast; changed user is\nlogged out at next click", 12, r + 6, "3e.12")
+    N("eD", "conn", "D", 12, r + 7)
+    E("menu", "e1", "b", "t", "Users", via=[(mx_, bus_y), (d.nodes["e1"]["x"], bus_y)], lend=True)
+    E("e1", "e2"); E("e2", "e3", label="Add / Edit"); E("e2", "e9", "r", "t", "Reset / Deactivate")
+    E("e3", "e4"); E("e4", "e5", "l", "r", "No"); E("e5", "e3", "t", "l"); E("e4", "e6", label="Yes")
+    xl = d.nodes["e7"]["x"] - 114
+    E("e6", "e7", "l", "r", "No")
+    E("e7", "e3", "l", "l", via=[(xl, d.nodes["e7"]["y"]), (xl, d.nodes["e3"]["y"])])
+    E("e6", "e8", label="Yes"); E("e8", "e12")
+    xe = d.nodes["e10"]["x"] + 114
+    E("e10", "e9", "r", "r", "No", via=[(xe, d.nodes["e10"]["y"]), (xe, d.nodes["e9"]["y"])])
+    E("e9", "e10"); E("e10", "e11", label="Yes"); E("e11", "e12", "b", "r"); E("e12", "eD")
     return d
 
 
@@ -482,7 +507,7 @@ def use_case():
          f'<text x="28" y="40" font-family="{FONT}" font-size="22" font-weight="bold" fill="#0f172a">'
          'Use case diagram: Venue Reservation System</text>',
          f'<text x="28" y="64" font-family="{FONT}" font-size="13" fill="#475569">'
-         'Two actors, one system boundary. Dashed arrows show «include» and «extend» relationships.</text>',
+         'Two actors, one system boundary. Dashed arrows show «include» and «extend» relationships. Accounts are created by administrators only.</text>',
          '<rect x="255" y="88" width="810" height="800" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>',
          f'<text x="660" y="116" font-family="{FONT}" font-size="15" font-weight="bold" fill="#0f172a" '
          'text-anchor="middle">Venue Reservation System (VRS)</text>']
@@ -499,9 +524,10 @@ def use_case():
         U(k, t, 385, 380 + i * 88)
     right = [("dash", "View dashboard"), ("approve", "Approve request"), ("review", "Review pending\nrequests"),
              ("reject", "Reject request"), ("venues", "Manage venues\n(add, edit, deactivate)"),
-             ("blocked", "Manage blocked\nperiods"), ("report", "View / print report")]
+             ("blocked", "Manage blocked\nperiods"), ("users", "Manage users (add, role,\nreset password, deactivate)"),
+             ("report", "View / print report")]
     for i, (k, t) in enumerate(right):
-        U(k, t, 935, 420 + i * 72)
+        U(k, t, 935, 392 + i * 66, 210 if k == "users" else 190)
 
     def edge_pt(k, side):
         x, y, w, h, _ = uc[k]
@@ -538,12 +564,12 @@ def use_case():
     inc, ext = "«include»", "«extend»"
     dashed(edge_pt("avail", "r"), (566, 588), inc, 520, 560)
     dashed(edge_pt("submit", "r"), (562, 610), inc, 520, 650)
-    dashed(edge_pt("approve", "l"), (752, 586), inc, 770, 520)
-    dashed(edge_pt("blocked", "l"), (754, 612), inc, 770, 712)
+    dashed(edge_pt("approve", "l"), (752, 586), inc, 770, 500)
+    dashed(edge_pt("blocked", "l"), (754, 612), inc, 770, 690)
     dashed(edge_pt("submit", "t"), edge_pt("avail", "b"), inc, 330, 594)
     dashed(edge_pt("cancel", "t"), edge_pt("mine", "b"), ext, 330, 770)
-    dashed(edge_pt("approve", "b"), edge_pt("review", "t"), ext, 990, 532)
-    dashed(edge_pt("reject", "t"), edge_pt("review", "b"), ext, 990, 604)
+    dashed(edge_pt("approve", "b"), edge_pt("review", "t"), ext, 990, 495)
+    dashed(edge_pt("reject", "t"), edge_pt("review", "b"), ext, 990, 561)
 
     for k, (x, y, w, h, t) in uc.items():
         fill = "#fff6e0" if k == "conf" else "#eef4fb"

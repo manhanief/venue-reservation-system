@@ -2,7 +2,7 @@
 <defs><marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L11,6 L0,12" fill="none" stroke="#334155" stroke-width="1.4"/></marker></defs>
 <rect width="1320" height="920" fill="#ffffff"/>
 <text x="28" y="40" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="bold" fill="#0f172a">Use case diagram: Venue Reservation System</text>
-<text x="28" y="64" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Two actors, one system boundary. Dashed arrows show «include» and «extend» relationships.</text>
+<text x="28" y="64" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#475569">Two actors, one system boundary. Dashed arrows show «include» and «extend» relationships. Accounts are created by administrators only.</text>
 <rect x="255" y="88" width="810" height="800" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
 <text x="660" y="116" font-family="Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#0f172a" text-anchor="middle">Venue Reservation System (VRS)</text>
 <line x1="146" y1="408" x2="565.0" y2="165" stroke="#64748b" stroke-width="1.3"/>
@@ -15,29 +15,30 @@
 <line x1="146" y1="408" x2="290.0" y2="820" stroke="#64748b" stroke-width="1.3"/>
 <line x1="1174" y1="408" x2="755.0" y2="165" stroke="#64748b" stroke-width="1.3"/>
 <line x1="1174" y1="408" x2="755.0" y2="240" stroke="#64748b" stroke-width="1.3"/>
-<line x1="1174" y1="408" x2="1030.0" y2="420" stroke="#64748b" stroke-width="1.3"/>
-<line x1="1174" y1="408" x2="1030.0" y2="492" stroke="#64748b" stroke-width="1.3"/>
-<line x1="1174" y1="408" x2="1030.0" y2="564" stroke="#64748b" stroke-width="1.3"/>
-<line x1="1174" y1="408" x2="1030.0" y2="636" stroke="#64748b" stroke-width="1.3"/>
-<line x1="1174" y1="408" x2="1030.0" y2="708" stroke="#64748b" stroke-width="1.3"/>
-<line x1="1174" y1="408" x2="1030.0" y2="780" stroke="#64748b" stroke-width="1.3"/>
-<line x1="1174" y1="408" x2="1030.0" y2="852" stroke="#64748b" stroke-width="1.3"/>
+<line x1="1174" y1="408" x2="1030.0" y2="392" stroke="#64748b" stroke-width="1.3"/>
+<line x1="1174" y1="408" x2="1030.0" y2="458" stroke="#64748b" stroke-width="1.3"/>
+<line x1="1174" y1="408" x2="1030.0" y2="524" stroke="#64748b" stroke-width="1.3"/>
+<line x1="1174" y1="408" x2="1030.0" y2="590" stroke="#64748b" stroke-width="1.3"/>
+<line x1="1174" y1="408" x2="1030.0" y2="656" stroke="#64748b" stroke-width="1.3"/>
+<line x1="1174" y1="408" x2="1030.0" y2="722" stroke="#64748b" stroke-width="1.3"/>
+<line x1="1174" y1="408" x2="1040.0" y2="788" stroke="#64748b" stroke-width="1.3"/>
+<line x1="1174" y1="408" x2="1030.0" y2="854" stroke="#64748b" stroke-width="1.3"/>
 <path d="M480.0,556 L566,588" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
 <text x="520" y="560" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">«include»</text>
 <path d="M480.0,644 L562,610" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
 <text x="520" y="650" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">«include»</text>
-<path d="M840.0,492 L752,586" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
-<text x="770" y="520" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">«include»</text>
-<path d="M840.0,780 L754,612" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
-<text x="770" y="712" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">«include»</text>
+<path d="M840.0,458 L752,586" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<text x="770" y="500" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">«include»</text>
+<path d="M840.0,722 L754,612" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<text x="770" y="690" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">«include»</text>
 <path d="M385,618.0 L385,582.0" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
 <text x="330" y="594" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">«include»</text>
 <path d="M385,794.0 L385,758.0" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
 <text x="330" y="770" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">«extend»</text>
-<path d="M935,518.0 L935,538.0" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
-<text x="990" y="532" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">«extend»</text>
-<path d="M935,610.0 L935,590.0" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
-<text x="990" y="604" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">«extend»</text>
+<path d="M935,484.0 L935,498.0" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<text x="990" y="495" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">«extend»</text>
+<path d="M935,564.0 L935,550.0" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<text x="990" y="561" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">«extend»</text>
 <ellipse cx="660" cy="165" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
 <text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="660" y="169.5">Log in</tspan></text>
 <ellipse cx="660" cy="240" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
@@ -56,20 +57,22 @@
 <text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="385" y="736.5">View my reservations</tspan></text>
 <ellipse cx="385" cy="820" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
 <text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="385" y="824.5">Cancel reservation</tspan></text>
-<ellipse cx="935" cy="420" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
-<text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="935" y="424.5">View dashboard</tspan></text>
-<ellipse cx="935" cy="492" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
-<text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="935" y="496.5">Approve request</tspan></text>
-<ellipse cx="935" cy="564" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
-<text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="935" y="561.0">Review pending</tspan><tspan x="935" y="576.0">requests</tspan></text>
-<ellipse cx="935" cy="636" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
-<text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="935" y="640.5">Reject request</tspan></text>
-<ellipse cx="935" cy="708" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
-<text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="935" y="705.0">Manage venues</tspan><tspan x="935" y="720.0">(add, edit, deactivate)</tspan></text>
-<ellipse cx="935" cy="780" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
-<text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="935" y="777.0">Manage blocked</tspan><tspan x="935" y="792.0">periods</tspan></text>
-<ellipse cx="935" cy="852" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
-<text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="935" y="856.5">View / print report</tspan></text>
+<ellipse cx="935" cy="392" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="935" y="396.5">View dashboard</tspan></text>
+<ellipse cx="935" cy="458" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="935" y="462.5">Approve request</tspan></text>
+<ellipse cx="935" cy="524" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="935" y="521.0">Review pending</tspan><tspan x="935" y="536.0">requests</tspan></text>
+<ellipse cx="935" cy="590" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="935" y="594.5">Reject request</tspan></text>
+<ellipse cx="935" cy="656" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="935" y="653.0">Manage venues</tspan><tspan x="935" y="668.0">(add, edit, deactivate)</tspan></text>
+<ellipse cx="935" cy="722" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="935" y="719.0">Manage blocked</tspan><tspan x="935" y="734.0">periods</tspan></text>
+<ellipse cx="935" cy="788" rx="105.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="935" y="785.0">Manage users (add, role,</tspan><tspan x="935" y="800.0">reset password, deactivate)</tspan></text>
+<ellipse cx="935" cy="854" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="935" y="858.5">View / print report</tspan></text>
 <g stroke="#0f172a" stroke-width="2" fill="none"><circle cx="120" cy="374" r="14"/><line x1="120" y1="388" x2="120" y2="426"/><line x1="98" y1="402" x2="142" y2="402"/><line x1="120" y1="426" x2="102" y2="456"/><line x1="120" y1="426" x2="138" y2="456"/></g><text x="120" y="478" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="middle">Applicant</text>
 <text x="120" y="496" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#475569" text-anchor="middle">(student or staff)</text>
 <g stroke="#0f172a" stroke-width="2" fill="none"><circle cx="1200" cy="374" r="14"/><line x1="1200" y1="388" x2="1200" y2="426"/><line x1="1178" y1="402" x2="1222" y2="402"/><line x1="1200" y1="426" x2="1182" y2="456"/><line x1="1200" y1="426" x2="1218" y2="456"/></g><text x="1200" y="478" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="middle">Administrator</text>

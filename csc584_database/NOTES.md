@@ -95,6 +95,7 @@ was **Approved** (approval row 7) and later **Cancelled** by the applicant (stat
    `SELECT ... FROM venues WHERE venue_id = ? FOR UPDATE`.
 4. `start_at` must be in the future; `end_at` must be after `start_at`; `expected_attendees` must not exceed `venues.capacity`.
 5. Only active venues can be searched or booked. Only `Active` users can log in.
+   There is no self-registration: administrators create accounts (Users page) and set their role and first password.
 6. An applicant can cancel only **their own, upcoming, Pending or Approved** reservation, and must give a reason.
 7. A blocked period cannot overlap an **Approved** reservation of the same venue.
 8. Reject requires remarks (also enforced by `chk_approvals_remarks`).

@@ -7,6 +7,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
+import java.sql.SQLException;
+import vrs.dao.UserDao;
 import vrs.model.AuthUser;
 
 /**
@@ -35,6 +37,19 @@ public class AuthFilter extends HttpFilter {
             boolean expired = req.getRequestedSessionId() != null && !req.isRequestedSessionIdValid();
             res.sendRedirect(req.getContextPath() + "/login" + (expired ? "?expired=1" : ""));
             return;
+        }
+
+        // An administrator may have deactivated this account or changed its role since login:
+        // then the old session must not keep working.
+        try {
+            String now = new UserDao().statusAndRole(user.getId()).orElse("");
+            if (!now.equals("Active|" + user.getRole())) {
+                session.invalidate();
+                res.sendRedirect(req.getContextPath() + "/login?changed=1");
+                return;
+            }
+        } catch (SQLException e) {
+            throw new ServletException("Could not check the account", e);
         }
 
         if (path.startsWith("/admin") && !user.isAdmin()) {

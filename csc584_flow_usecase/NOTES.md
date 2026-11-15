@@ -4,8 +4,8 @@
 |---|---|
 | `png/flow_1_auth.png` | Flow 1: login, session, role-based routing, 403, logout |
 | `png/flow_2_applicant.png` | Flow 2: applicant search → availability → submit → My Reservations → cancel |
-| `png/flow_3_admin.png` | Flow 3: administrator, one swimlane per module (requests, venues, blocked periods, report) |
-| `png/use_case.png` | Use case diagram (2 actors, 16 use cases) |
+| `png/flow_3_admin.png` | Flow 3: administrator, one swimlane per module (requests, venues, blocked periods, report, users) |
+| `png/use_case.png` | Use case diagram (2 actors, 17 use cases) |
 | `svg/*.svg` | Same diagrams as editable vector files (open in a browser, Inkscape, or import into draw.io) |
 | `src/build_diagrams.py` | Generates the SVGs (Python 3, standard library only) |
 | `src/export_png.sh` | Runs the generator, then exports 2x PNGs with headless Google Chrome |
@@ -111,6 +111,17 @@ Data used in the examples comes from `../csc584_database/seed.sql`. Reference "t
 | 3d.6 | Sort, page or search again → re-query. |
 | 3d.7 | Print view using print CSS; the browser's "Save as PDF" gives a PDF (no server-side PDF/CSV export). |
 
+**(e) Users: there is no self-registration; only administrators create accounts**
+
+| Step | Description |
+|---|---|
+| 3e.1–3e.2 | Users table with role and Active/Inactive badges; choose Add/Edit, or Reset password / Deactivate. |
+| 3e.3–3e.5 | Add/Edit modal: full name, email, phone, role, Active. Adding also sets a first password (8–72 characters with a letter and a number, entered twice). Invalid input keeps the modal open with inline errors. |
+| 3e.6–3e.7 | Email must be unique (any letter case) → "already registered". An administrator cannot remove their own admin role or deactivate themself. |
+| 3e.8 | INSERT (password stored as a BCrypt hash) or UPDATE the account. |
+| 3e.9–3e.11 | Reset password (same password rule, BCrypt) or Deactivate confirm (not allowed on your own account) → UPDATE `password_hash` or `account_status`. |
+| 3e.12 | Success toast. A deactivated user, or one whose role changed, is logged out at their next click (the AuthFilter re-checks the account on every request). |
+
 ---
 
 ## Use case model
@@ -133,6 +144,7 @@ Data used in the examples comes from `../csc584_database/seed.sql`. Reference "t
 | Reject request | Administrator | «extend» Review pending requests | 3a.9–3a.11 |
 | Manage venues (add, edit, deactivate) | Administrator | | 3b.1–3b.12 |
 | Manage blocked periods | Administrator | «include» Detect conflicts | 3c.1–3c.12 |
+| Manage users (add, role, reset password, deactivate) | Administrator | | 3e.1–3e.12 |
 | View / print report | Administrator | | 3d.1–3d.7 |
 | Detect conflicts (overlap rule) | (included) | | 2.13, 2.20, 3a.2, 3a.5, 3c.6 |
 
@@ -151,3 +163,4 @@ Every use case appears in at least one flowchart, and every flowchart path belon
 | admin_requests.html | 3a.1–3a.12 |
 | admin_venues.html | 3b.1–3b.12, 3c.1–3c.12 |
 | admin_reports.html | 3d.1–3d.7 |
+| admin_users.html | 3e.1–3e.12 |

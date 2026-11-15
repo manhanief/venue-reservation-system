@@ -27,6 +27,18 @@ public class UserDao {
         }
     }
 
+    /** "Active|Applicant" style snapshot used by the AuthFilter to notice deactivated or changed accounts. */
+    public Optional<String> statusAndRole(long userId) throws SQLException {
+        String sql = "SELECT u.account_status || '|' || r.role_name FROM users u JOIN roles r ON r.role_id = u.role_id WHERE u.user_id = ?";
+        try (Connection c = ConnectionFactory.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(rs.getString(1)) : Optional.empty();
+            }
+        }
+    }
+
     private static User map(ResultSet rs) throws SQLException {
         User u = new User();
         u.setId(rs.getLong("user_id"));

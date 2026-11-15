@@ -59,6 +59,12 @@
                 <div><strong>Your session has expired</strong> after 15 minutes of inactivity. Please log in again.</div>
               </div>
             </c:when>
+            <c:when test="${notice == 'changed'}">
+              <div class="alert alert-warning d-flex gap-2 align-items-start" role="status">
+                <i class="bi bi-person-exclamation mt-1" aria-hidden="true"></i>
+                <div><strong>Your account was changed by an administrator.</strong> Please log in again. Inactive accounts cannot log in.</div>
+              </div>
+            </c:when>
             <c:when test="${notice == 'loggedout'}">
               <div class="alert alert-success d-flex gap-2 align-items-start" role="status">
                 <i class="bi bi-check-circle-fill mt-1" aria-hidden="true"></i>

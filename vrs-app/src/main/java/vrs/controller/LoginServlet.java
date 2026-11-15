@@ -39,6 +39,8 @@ public class LoginServlet extends HttpServlet {
         }
         if (req.getParameter("expired") != null) {
             req.setAttribute("notice", "expired");
+        } else if (req.getParameter("changed") != null) {
+            req.setAttribute("notice", "changed");
         } else if (req.getParameter("loggedout") != null) {
             req.setAttribute("notice", "loggedout");
         }

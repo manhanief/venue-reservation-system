@@ -40,7 +40,7 @@
       </ol>
     </nav>
     <h1>UI storyboard: Venue Reservation System</h1>
-    <p class="lead-sm">Nine screens in workflow order. Click a picture to open the live mockup; the small links open it in a specific state (validation error, modal, toast).</p>
+    <p class="lead-sm">Ten screens in workflow order. Click a picture to open the live mockup; the small links open it in a specific state (validation error, modal, toast).</p>
   </div>
 </header>
 
@@ -68,7 +68,7 @@
           <div class="small-caps mb-2">How to use these mockups</div>
           <ul class="mb-0 ps-3">
             <li>Data matches <code>csc584_database/seed.sql</code>; "today" is <strong>Sun, 15 Nov 2026</strong>.</li>
-            <li>Log in as <code>aina@student.example.edu.my</code> (applicant) or <code>huda.admin@staff.example.edu.my</code> (admin), password <code>Password123!</code>.</li>
+            <li>Log in as <code>aina@student.example.edu.my</code> (applicant) or <code>huda.admin@staff.example.edu.my</code> (admin), password <code>Password123!</code>. There is no self-registration: administrators create accounts (5.7).</li>
             <li>Each screen has a <strong>Mockup state</strong> button (bottom left) to switch states. Add <code>?shot=1</code> to hide it.</li>
           </ul>
         </div>
@@ -245,6 +245,22 @@
               <li><a href="admin_reports.html?state=invalid">Invalid dates</a></li>
             </ul>
             <div class="flowref"><i class="bi bi-diagram-2 me-1" aria-hidden="true"></i>Flow 3d &middot; steps 3d.1&ndash;3d.7</div>
+          </div>
+        </article>
+      </div>
+      <div class="col">
+        <article class="vrs-card story-step">
+          <span class="num">10</span>
+          <a class="thumb" href="admin_users.html"><img src="screenshots/5.7_admin_users.png" alt="User management"></a>
+          <div class="body">
+            <div class="d-flex align-items-center gap-2"><span class="sec">5.7</span><h3>Users</h3></div>
+            <p class="small mb-0">Only administrators create accounts: add, edit role, reset password, deactivate. No self-registration.</p>
+            <ul class="states">
+              <li><a href="admin_users.html?state=emailtaken">Email already registered</a></li>
+              <li><a href="admin_users.html?state=resetpw">Reset password</a></li>
+              <li><a href="admin_users.html?state=deactivate">Deactivate modal</a></li>
+            </ul>
+            <div class="flowref"><i class="bi bi-diagram-2 me-1" aria-hidden="true"></i>Flow 3e &middot; steps 3e.1&ndash;3e.12</div>
           </div>
         </article>
       </div>

@@ -30,6 +30,29 @@ public class User {
     public String getAccountStatus() { return accountStatus; }
     public void setAccountStatus(String accountStatus) { this.accountStatus = accountStatus; }
 
+    private java.time.LocalDateTime createdAt;
+
+    public java.time.LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(java.time.LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    public boolean isAdmin() { return ROLE_ADMIN.equals(roleName); }
+
+    /** e.g. "Mon, 5 Oct 2026" */
+    public String getCreatedLabel() {
+        return createdAt == null ? "" : vrs.util.AppClock.day(createdAt.toLocalDate());
+    }
+
+    /** Values for the Edit user modal. */
+    public String getEditJson() {
+        return vrs.util.Json.object("userId", String.valueOf(id), "fullName", fullName, "email", email,
+                "phone", phone, "role", roleName, "active", String.valueOf(isActive()));
+    }
+
+    /** Values for the Reset password / Deactivate modals. */
+    public String getActionJson() {
+        return vrs.util.Json.object("userId", String.valueOf(id), "text:uname", fullName, "text:uemail", email);
+    }
+
     public boolean isActive() {
         return STATUS_ACTIVE.equals(accountStatus);
     }
