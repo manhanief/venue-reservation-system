@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Tomcat settings for this web app -->
+<Context>
+  <!-- Session cookie is only sent on requests from this site (CSRF defence in depth) -->
+  <CookieProcessor sameSiteCookies="strict" />
+  <!-- Do not keep sessions across Tomcat restarts -->
+  <Manager pathname="" />
+</Context>

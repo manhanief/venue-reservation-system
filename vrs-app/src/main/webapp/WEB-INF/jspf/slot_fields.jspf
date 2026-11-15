@@ -1,0 +1,6 @@
+<%-- Hidden fields that carry the chosen slot through the booking steps (re-validated on every POST). --%>
+<input type="hidden" name="venueId" value="${venue.id}">
+<input type="hidden" name="date" value="<c:out value='${slot.dateText}' />">
+<input type="hidden" name="start" value="<c:out value='${slot.startText}' />">
+<input type="hidden" name="end" value="<c:out value='${slot.endText}' />">
+<input type="hidden" name="attendees" value="<c:out value='${slot.attendeesText}' />">

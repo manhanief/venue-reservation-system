@@ -1,0 +1,12 @@
+{
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "java.compile.nullAnalysis.mode": "disabled",
+  "files.associations": {
+    "*.jspf": "html",
+    "*.jsp": "html"
+  },
+  "files.exclude": {
+    "target": true,
+    ".tomcat": true
+  }
+}

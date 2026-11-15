@@ -1,0 +1,20 @@
+<%-- Applicant navbar. Set activeNav to "venues" or "myReservations" before including. --%>
+<nav class="navbar navbar-expand-lg navbar-dark vrs-navbar">
+  <div class="container">
+    <a class="navbar-brand text-white" href="${ctx}/venues">
+      <span class="brand-mark"><i class="bi bi-building-check" aria-hidden="true"></i></span>
+      <span class="brand-name">VRS<span class="brand-sub">Venue Reservation System</span></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+            aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto ms-lg-4 gap-lg-1">
+        <li class="nav-item"><a class="nav-link${activeNav == 'venues' ? ' active' : ''}" ${activeNav == 'venues' ? 'aria-current="page"' : ''} href="${ctx}/venues"><i class="bi bi-building" aria-hidden="true"></i>Venues</a></li>
+        <li class="nav-item"><a class="nav-link${activeNav == 'myReservations' ? ' active' : ''}" ${activeNav == 'myReservations' ? 'aria-current="page"' : ''} href="${ctx}/my-reservations"><i class="bi bi-calendar-check" aria-hidden="true"></i>My Reservations</a></li>
+      </ul>
+      <%@ include file="/WEB-INF/jspf/user_area.jspf" %>
+    </div>
+  </div>
+</nav>

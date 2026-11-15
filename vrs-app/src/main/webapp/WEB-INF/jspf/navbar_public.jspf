@@ -1,0 +1,12 @@
+<%-- Navbar for pages shown before login (login, error pages without a session). --%>
+<nav class="navbar navbar-dark vrs-navbar">
+  <div class="container">
+    <a class="navbar-brand text-white" href="${ctx}/login">
+      <span class="brand-mark"><i class="bi bi-building-check" aria-hidden="true"></i></span>
+      <span class="brand-name">VRS<span class="brand-sub">Venue Reservation System</span></span>
+    </a>
+    <span class="navbar-text text-white-50 small d-none d-sm-inline">
+      <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Secure sign-in for applicants and administrators
+    </span>
+  </div>
+</nav>

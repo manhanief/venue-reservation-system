@@ -1,0 +1,236 @@
+<!doctype html>
+<!-- VRS mockup 5.5c | Reservation report (Flow 3d: steps 3d.1-3d.7) | future view: /WEB-INF/views/admin/report.jsp -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports | VRS Admin</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body data-states="default=All reservations (page 1 of 2)|page2=Page 2|filtered=Filtered: Approved in Nov 2026|invalid=Invalid date range">
+
+<!-- JSP: include /WEB-INF/jspf/navbar_admin.jspf (active = reports) -->
+<nav class="navbar navbar-expand-lg navbar-dark vrs-navbar">
+  <div class="container">
+    <a class="navbar-brand text-white" href="admin_dashboard.html">
+      <span class="brand-mark"><i class="bi bi-building-check" aria-hidden="true"></i></span>
+      <span class="brand-name">VRS<span class="brand-sub">Administrator</span></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+            aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto ms-lg-4 gap-lg-1">
+        <li class="nav-item"><a class="nav-link" href="admin_dashboard.html"><i class="bi bi-speedometer2" aria-hidden="true"></i>Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="admin_requests.html"><i class="bi bi-inbox" aria-hidden="true"></i>Requests <span class="badge rounded-pill status-pending">4</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="admin_venues.html"><i class="bi bi-buildings" aria-hidden="true"></i>Venues &amp; Blocked Periods</a></li>
+        <li class="nav-item"><a class="nav-link active" aria-current="page" href="admin_reports.html"><i class="bi bi-bar-chart-line" aria-hidden="true"></i>Reports</a></li>
+      </ul>
+      <div class="user-area d-flex align-items-center justify-content-between gap-3">
+        <div class="user-chip">
+          <span class="user-avatar" aria-hidden="true">NH</span>
+          <span>Nurul Huda (dummy) <span class="role-pill ms-1">Admin</span></span>
+        </div>
+        <a class="btn btn-sm btn-outline-light" href="login.html?state=loggedout"><i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Logout</a>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- /JSP include -->
+
+<header class="vrs-pagehead py-3">
+  <div class="container d-flex flex-wrap align-items-end justify-content-between gap-3">
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="admin_dashboard.html"><i class="bi bi-house-door me-1" aria-hidden="true"></i>Admin</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Reports</li>
+        </ol>
+      </nav>
+      <h1>Reservation report</h1>
+      <p class="lead-sm">Filter, sort and print reservations. Booked hours count Approved reservations only.</p>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" onclick="window.print()"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>Download PDF / Print</button>
+  </div>
+</header>
+
+<main class="py-4">
+  <div class="container">
+
+    <!-- Print-only header -->
+    <div class="print-only mb-3">
+      <h1 class="h4 fw-bold mb-1">VRS Reservation Report</h1>
+      <div class="small">Generated Sun, 15 Nov 2026 by Nurul Huda (dummy) &middot; Filters: <span id="printFilters">All venues, all statuses, 01/11/2026 &ndash; 31/12/2026</span></div>
+    </div>
+
+    <!-- Filters. JSP: GET /admin/reports?venueId=&status=&from=&to=&q=&sort=&dir=&page= -->
+    <section class="vrs-card filter-card mb-3 report-filters" aria-label="Report filters">
+      <form id="repForm" class="needs-validation row g-3" novalidate data-demo-submit="report" action="#" method="get">
+        <div class="col-12 col-md-6 col-xl-3">
+          <label for="fVenue" class="form-label">Venue</label>
+          <select id="fVenue" class="form-select">
+            <option value="">All venues</option>
+            <option value="LAB-C3">LAB-C3 &middot; Computer Lab 3</option>
+            <option value="DK-A01">DK-A01 &middot; Lecture Hall A</option>
+            <option value="MR-L1">MR-L1 &middot; Main Meeting Room</option>
+            <option value="MPH-01">MPH-01 &middot; Multipurpose Hall</option>
+            <option value="OC-01">OC-01 &middot; Open Court (inactive)</option>
+            <option value="BS-201">BS-201 &middot; Seminar Room 2.01</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+          <label for="fStatus" class="form-label">Status</label>
+          <select id="fStatus" class="form-select" data-state-value="filtered:Approved">
+            <option value="">All statuses</option>
+            <option>Pending</option><option>Approved</option><option>Rejected</option><option>Cancelled</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+          <label for="fFrom" class="form-label">From</label>
+          <input type="date" id="fFrom" class="form-control" value="2026-11-01" required data-state-value="invalid:2026-12-31">
+          <div class="invalid-feedback">Required.</div>
+        </div>
+        <div class="col-6 col-md-3 col-xl-2">
+          <label for="fTo" class="form-label">To</label>
+          <input type="date" id="fTo" class="form-control" value="2026-12-31" required data-state-value="invalid:2026-11-01|filtered:2026-11-30" data-invalid-state="invalid">
+          <div class="invalid-feedback">"To" date must be on or after the "From" date.</div>
+        </div>
+        <div class="col-6 col-md-5 col-xl-3">
+          <label for="fKeyword" class="form-label">Keyword</label>
+          <input type="search" id="fKeyword" class="form-control" placeholder="Activity or applicant">
+        </div>
+        <div class="col-12 d-flex flex-wrap gap-2 justify-content-end">
+          <button type="button" class="btn btn-light border" id="resetBtn"><i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Reset</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1" aria-hidden="true"></i>Apply filters</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Summary chips -->
+    <div class="row row-cols-1 row-cols-sm-3 g-3 mb-3" aria-live="polite">
+      <div class="col"><div class="sum-chip"><i class="bi bi-list-check" style="background:var(--vrs-primary-soft);color:var(--vrs-primary)" aria-hidden="true"></i><div><div class="v" id="sTotal">12</div><div class="l">Total reservations</div></div></div></div>
+      <div class="col"><div class="sum-chip"><i class="bi bi-check2-circle" style="background:#d1e7dd;color:#146c43" aria-hidden="true"></i><div><div class="v" id="sApproved">4</div><div class="l">Approved</div></div></div></div>
+      <div class="col"><div class="sum-chip"><i class="bi bi-clock-history" style="background:#fff3cd;color:#997404" aria-hidden="true"></i><div><div class="v" id="sHours">10 h</div><div class="l">Total booked hours (approved)</div></div></div></div>
+    </div>
+
+    <section class="vrs-card" aria-label="Report results">
+      <div class="table-responsive">
+        <table class="table vrs-table table-hover" id="reportTable">
+          <thead>
+            <tr>
+              <th scope="col" class="sortable">ID<i class="bi bi-arrow-down-up sort-icon" aria-hidden="true"></i></th>
+              <th scope="col" class="sortable" aria-sort="ascending">Date<i class="bi bi-sort-up sort-icon" aria-hidden="true"></i></th>
+              <th scope="col">Time</th>
+              <th scope="col" class="sortable">Venue<i class="bi bi-arrow-down-up sort-icon" aria-hidden="true"></i></th>
+              <th scope="col" class="sortable">Activity<i class="bi bi-arrow-down-up sort-icon" aria-hidden="true"></i></th>
+              <th scope="col" class="sortable">Applicant<i class="bi bi-arrow-down-up sort-icon" aria-hidden="true"></i></th>
+              <th scope="col" class="sortable text-end">Pax<i class="bi bi-arrow-down-up sort-icon" aria-hidden="true"></i></th>
+              <th scope="col" class="sortable text-end">Hours<i class="bi bi-arrow-down-up sort-icon" aria-hidden="true"></i></th>
+              <th scope="col" class="sortable">Status<i class="bi bi-arrow-down-up sort-icon" aria-hidden="true"></i></th>
+            </tr>
+          </thead>
+          <tbody id="repBody"></tbody>
+        </table>
+      </div>
+      <div class="table-foot">
+        <span id="repShowing">Showing 1&ndash;10 of 12</span>
+        <nav aria-label="Report pages"><ul class="pagination pagination-sm" id="repPages"></ul></nav>
+      </div>
+    </section>
+    <p class="small text-muted-2 mt-3 no-print"><i class="bi bi-printer me-1" aria-hidden="true"></i>
+      <strong>Download PDF / Print</strong> opens the browser print dialog with a print layout (all filtered rows, no navigation). Choose "Save as PDF" to get a file.</p>
+  </div>
+</main>
+
+<!-- JSP: include /WEB-INF/jspf/footer.jspf -->
+<footer class="vrs-footer">
+  <div class="container d-flex flex-wrap justify-content-between gap-2">
+    <span>&copy; 2026 Venue Reservation System (VRS) &middot; CSC584 group project mockup</span>
+    <span><i class="bi bi-person-badge me-1" aria-hidden="true"></i>All names and emails shown are dummy data.</span>
+  </div>
+</footer>
+<!-- /JSP include -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="assets/app.js"></script>
+<script>
+  /* Mockup only: all 12 reservations from seed.sql. The real page filters, sorts and pages in SQL (Oracle: OFFSET n ROWS FETCH NEXT 10 ROWS ONLY). */
+  (function () {
+    const DATA = [
+      [6, "2026-11-04", "10:00", "12:00", "BS-201", "Peer Tutoring Session", "Aina Sofea (dummy)", 20, "Approved"],
+      [4, "2026-11-10", "15:00", "16:30", "MR-L1", "Club Committee Meeting", "Aina Sofea (dummy)", 12, "Cancelled"],
+      [11, "2026-11-12", "14:00", "16:00", "DK-A01", "Debate Practice", "Priya Nair (dummy)", 80, "Rejected"],
+      [2, "2026-11-18", "10:00", "12:00", "BS-201", "Enterprise Programming Study Group", "Aina Sofea (dummy)", 25, "Pending"],
+      [9, "2026-11-19", "09:00", "11:00", "MR-L1", "Department Meeting", "Hafiz Rahman (dummy)", 15, "Approved"],
+      [10, "2026-11-20", "14:00", "17:00", "DK-A01", "AI Awareness Talk", "Daniel Lim (dummy)", 150, "Approved"],
+      [1, "2026-11-25", "14:00", "17:00", "DK-A01", "Programming Club Talk: Introduction to Java", "Aina Sofea (dummy)", 120, "Approved"],
+      [7, "2026-11-25", "15:00", "18:00", "DK-A01", "Robotics Workshop", "Daniel Lim (dummy)", 150, "Pending"],
+      [8, "2026-11-28", "09:00", "12:00", "MPH-01", "Charity Bazaar Briefing", "Priya Nair (dummy)", 250, "Pending"],
+      [12, "2026-12-02", "14:00", "16:00", "BS-201", "Research Seminar", "Hafiz Rahman (dummy)", 35, "Cancelled"],
+      [3, "2026-12-05", "19:00", "22:00", "MPH-01", "Cultural Night Rehearsal", "Aina Sofea (dummy)", 300, "Rejected"],
+      [5, "2026-12-10", "09:00", "12:00", "LAB-C3", "Hackathon Briefing", "Aina Sofea (dummy)", 30, "Pending"],
+    ];
+    const ICON = { Pending: "bi-hourglass-split", Approved: "bi-check-circle", Rejected: "bi-x-circle", Cancelled: "bi-slash-circle" };
+    const PAGE = 10;
+    const $ = (id) => document.getElementById(id);
+    const f = $("repForm"), body = $("repBody");
+    const hours = (s, e) => { const m = (t) => +t.slice(0, 2) * 60 + +t.slice(3); return (m(e) - m(s)) / 60; };
+    const nice = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    let page = VRS.state === "page2" ? 2 : 1;
+
+    body.innerHTML = DATA.map(([id, d, s, e, code, act, who, pax, st]) => `
+      <tr data-status="${st}" data-venue="${code}" data-date="${d}" data-hours="${hours(s, e)}">
+        <td data-sort-value="${id}" class="fw-semibold">#${id}</td>
+        <td data-sort-value="${d} ${s}" class="when">${nice(d)}</td>
+        <td class="when">${s} &ndash; ${e}</td>
+        <td><span class="venue-code">${code}</span></td>
+        <td>${act}</td>
+        <td class="when">${who}</td>
+        <td class="text-end" data-sort-value="${pax}">${pax}</td>
+        <td class="text-end" data-sort-value="${hours(s, e)}">${hours(s, e)}</td>
+        <td data-sort-value="${st}"><span class="status-badge status-${st.toLowerCase()}"><i class="bi ${ICON[st]}"></i>${st}</span></td>
+      </tr>`).join("");
+
+    function apply() {
+      const v = $("fVenue").value, st = $("fStatus").value, from = $("fFrom").value, to = $("fTo").value;
+      const q = $("fKeyword").value.trim().toLowerCase();
+      const match = Array.from(body.rows).filter((r) => {
+        const ok = (!v || r.dataset.venue === v) && (!st || r.dataset.status === st) &&
+          r.dataset.date >= from && r.dataset.date <= to && (!q || r.textContent.toLowerCase().includes(q));
+        r.classList.toggle("d-none", !ok);
+        r.classList.remove("page-hidden");
+        return ok;
+      });
+      const approved = match.filter((r) => r.dataset.status === "Approved");
+      $("sTotal").textContent = match.length;
+      $("sApproved").textContent = approved.length;
+      $("sHours").textContent = approved.reduce((a, r) => a + Number(r.dataset.hours), 0) + " h";
+      const pages = Math.max(1, Math.ceil(match.length / PAGE));
+      page = Math.min(page, pages);
+      match.forEach((r, i) => { if (i < (page - 1) * PAGE || i >= page * PAGE) { r.classList.add("d-none", "page-hidden"); } });
+      const a = match.length ? (page - 1) * PAGE + 1 : 0, b = Math.min(page * PAGE, match.length);
+      $("repShowing").textContent = match.length ? `Showing ${a}–${b} of ${match.length}` : "No reservations match these filters";
+      const li = (label, p, dis, act) => `<li class="page-item${dis ? " disabled" : ""}${act ? " active" : ""}"><a class="page-link" href="#" data-page="${p}"${act ? ' aria-current="page"' : ""}>${label}</a></li>`;
+      $("repPages").innerHTML = li('<i class="bi bi-chevron-left"></i><span class="visually-hidden">Previous</span>', page - 1, page === 1) +
+        Array.from({ length: pages }, (_, i) => li(i + 1, i + 1, false, i + 1 === page)).join("") +
+        li('<i class="bi bi-chevron-right"></i><span class="visually-hidden">Next</span>', page + 1, page === pages);
+      $("printFilters").textContent = `${v || "All venues"}, ${st || "all statuses"}, ${from.split("-").reverse().join("/")} – ${to.split("-").reverse().join("/")}${q ? `, "${q}"` : ""}`;
+    }
+
+    // rule: To >= From (checked again on the server)
+    const order = () => $("fTo").setCustomValidity($("fFrom").value && $("fTo").value && $("fTo").value < $("fFrom").value ? "order" : "");
+    ["fFrom", "fTo"].forEach((id) => $(id).addEventListener("input", order));
+    f.addEventListener("submit", order, true);
+
+    VRS.handlers.report = () => { page = 1; apply(); };
+    $("repPages").addEventListener("click", (ev) => { const a = ev.target.closest("[data-page]"); if (!a) return; ev.preventDefault(); page = Number(a.dataset.page); apply(); });
+    document.querySelectorAll("#reportTable th.sortable").forEach((th) => th.addEventListener("click", () => setTimeout(apply, 0)));
+    $("resetBtn").addEventListener("click", () => { f.reset(); f.classList.remove("was-validated"); $("fTo").classList.remove("is-invalid"); page = 1; apply(); });
+    document.addEventListener("DOMContentLoaded", () => { if (VRS.state !== "invalid") apply(); else { page = 1; $("fFrom").value = "2026-11-01"; $("fTo").value = "2026-12-31"; apply(); $("fFrom").value = "2026-12-31"; $("fTo").value = "2026-11-01"; } });
+  })();
+</script>
+</body>
+</html>

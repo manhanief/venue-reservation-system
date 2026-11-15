@@ -1,0 +1,30 @@
+<%-- Shared body of the error pages. Set errIcon, errCode, errTitle, errText before including. --%>
+<!doctype html>
+<html lang="en">
+<head>
+  <c:set var="pageTitle" value="${errTitle}" />
+  <%@ include file="/WEB-INF/jspf/head.jspf" %>
+</head>
+<body>
+<%@ include file="/WEB-INF/jspf/navbar_public.jspf" %>
+<main class="d-flex align-items-center py-5">
+  <div class="container" style="max-width: 640px;">
+    <div class="vrs-card empty-state">
+      <div class="empty-icon"><i class="bi ${errIcon}" aria-hidden="true"></i></div>
+      <p class="small-caps mb-1">Error <c:out value="${errCode}" /></p>
+      <h1 class="h4 fw-bold"><c:out value="${errTitle}" /></h1>
+      <p class="text-muted-2 mb-4"><c:out value="${errText}" /></p>
+      <c:choose>
+        <c:when test="${not empty sessionScope.authUser}">
+          <a class="btn btn-primary" href="${ctx}/"><i class="bi bi-house-door me-1" aria-hidden="true"></i>Go to my home page</a>
+        </c:when>
+        <c:otherwise>
+          <a class="btn btn-primary" href="${ctx}/login"><i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Go to login</a>
+        </c:otherwise>
+      </c:choose>
+    </div>
+  </div>
+</main>
+<%@ include file="/WEB-INF/jspf/footer.jspf" %>
+</body>
+</html>

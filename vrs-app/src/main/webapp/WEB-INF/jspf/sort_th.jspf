@@ -1,0 +1,12 @@
+<%-- One sortable column header (server-side sort). Set col, colLabel, colCss and listPath before including.
+     Uses the request attributes sort, dir and keepParams (a Map of the filters to keep in the link). --%>
+<c:set var="isSorted" value="${sort == col}" />
+<c:url var="sortUrl" value="${listPath}">
+  <c:param name="sort" value="${col}" />
+  <c:param name="dir" value="${isSorted and dir == 'asc' ? 'desc' : 'asc'}" />
+  <c:forEach items="${keepParams}" var="kp"><c:param name="${kp.key}" value="${kp.value}" /></c:forEach>
+</c:url>
+<th scope="col" class="${colCss}" ${isSorted ? (dir == 'asc' ? 'aria-sort="ascending"' : 'aria-sort="descending"') : ''}>
+  <a class="sort-link" href="<c:out value='${sortUrl}' />"><c:out value="${colLabel}" />
+    <i class="bi ${isSorted ? (dir == 'asc' ? 'bi-sort-up' : 'bi-sort-down') : 'bi-arrow-down-up'}" aria-hidden="true"></i></a>
+</th>

@@ -1,0 +1,532 @@
+<!doctype html>
+<!-- VRS mockup 5.6 | Venues & blocked periods (Flow 3b: 3b.1-3b.12, Flow 3c: 3c.1-3c.12) | future view: /WEB-INF/views/admin/venues.jsp -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Venues &amp; Blocked Periods | VRS Admin</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body data-states="default=Venues tab|venueadd=Add venue: capacity error|venueedit=Edit venue: code already exists|deactivate=Deactivate confirm modal|saved=After save (toast)|blocked=Blocked periods tab|blockedadd=Add blocked period: overlap error|blockeddelete=Delete blocked period confirm">
+
+<!-- JSP: include /WEB-INF/jspf/navbar_admin.jspf (active = venues) -->
+<nav class="navbar navbar-expand-lg navbar-dark vrs-navbar">
+  <div class="container">
+    <a class="navbar-brand text-white" href="admin_dashboard.html">
+      <span class="brand-mark"><i class="bi bi-building-check" aria-hidden="true"></i></span>
+      <span class="brand-name">VRS<span class="brand-sub">Administrator</span></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+            aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto ms-lg-4 gap-lg-1">
+        <li class="nav-item"><a class="nav-link" href="admin_dashboard.html"><i class="bi bi-speedometer2" aria-hidden="true"></i>Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="admin_requests.html"><i class="bi bi-inbox" aria-hidden="true"></i>Requests <span class="badge rounded-pill status-pending">4</span></a></li>
+        <li class="nav-item"><a class="nav-link active" aria-current="page" href="admin_venues.html"><i class="bi bi-buildings" aria-hidden="true"></i>Venues &amp; Blocked Periods</a></li>
+        <li class="nav-item"><a class="nav-link" href="admin_reports.html"><i class="bi bi-bar-chart-line" aria-hidden="true"></i>Reports</a></li>
+      </ul>
+      <div class="user-area d-flex align-items-center justify-content-between gap-3">
+        <div class="user-chip">
+          <span class="user-avatar" aria-hidden="true">NH</span>
+          <span>Nurul Huda (dummy) <span class="role-pill ms-1">Admin</span></span>
+        </div>
+        <a class="btn btn-sm btn-outline-light" href="login.html?state=loggedout"><i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Logout</a>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- /JSP include -->
+
+<header class="vrs-pagehead pt-3">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="admin_dashboard.html"><i class="bi bi-house-door me-1" aria-hidden="true"></i>Admin</a></li>
+        <li class="breadcrumb-item active" aria-current="page"><span id="crumbTab">Venues</span></li>
+      </ol>
+    </nav>
+    <h1>Venues &amp; blocked periods</h1>
+    <p class="lead-sm mb-3">Add and edit venues, deactivate venues that can no longer be booked, and block times for exams or maintenance.</p>
+    <ul class="nav vrs-tabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tabVenues" data-bs-toggle="tab" data-bs-target="#paneVenues" type="button" role="tab" aria-controls="paneVenues" aria-selected="true">
+          <i class="bi bi-buildings" aria-hidden="true"></i>Venues <span class="count">6</span></button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tabBlocked" data-bs-toggle="tab" data-bs-target="#paneBlocked" type="button" role="tab" aria-controls="paneBlocked" aria-selected="false">
+          <i class="bi bi-slash-circle" aria-hidden="true"></i>Blocked periods <span class="count">3</span></button>
+      </li>
+    </ul>
+  </div>
+</header>
+
+<main class="py-4">
+  <div class="container tab-content">
+
+    <!-- ===================== VENUES TAB ===================== -->
+    <div class="tab-pane fade show active" id="paneVenues" role="tabpanel" aria-labelledby="tabVenues" tabindex="0">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="input-group" style="max-width: 320px;">
+          <span class="input-group-text bg-white"><i class="bi bi-search" aria-hidden="true"></i></span>
+          <input type="search" class="form-control" id="venueSearch" placeholder="Search code, name or location" aria-label="Search venues">
+        </div>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#venueModal" data-mode="add"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add venue</button>
+      </div>
+      <section class="vrs-card" aria-label="Venues">
+        <div class="table-responsive">
+          <table class="table vrs-table table-hover" id="venueTable">
+            <thead>
+              <tr>
+                <th scope="col" class="sortable" aria-sort="ascending">Code<i class="bi bi-sort-up sort-icon" aria-hidden="true"></i></th>
+                <th scope="col" class="sortable">Name<i class="bi bi-arrow-down-up sort-icon" aria-hidden="true"></i></th>
+                <th scope="col">Location</th>
+                <th scope="col" class="sortable text-end">Capacity<i class="bi bi-arrow-down-up sort-icon" aria-hidden="true"></i></th>
+                <th scope="col">Facilities</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <!-- JSP: <c:forEach items="${venues}" var="v"> (active AND inactive) -->
+            <tbody id="venueBody"></tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span id="venueShowing">Showing 1&ndash;6 of 6 venues (5 active, 1 inactive)</span>
+          <nav aria-label="Venue pages"><ul class="pagination pagination-sm">
+            <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-left" aria-hidden="true"></i><span class="visually-hidden">Previous</span></span></li>
+            <li class="page-item active" aria-current="page"><span class="page-link">1</span></li>
+            <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="visually-hidden">Next</span></span></li>
+          </ul></nav>
+        </div>
+      </section>
+      <p class="small text-muted-2 mt-3"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Deactivating is a soft delete: the venue is hidden from search and cannot be booked, but its past reservations stay in reports.</p>
+    </div>
+
+    <!-- ===================== BLOCKED PERIODS TAB ===================== -->
+    <div class="tab-pane fade" id="paneBlocked" role="tabpanel" aria-labelledby="tabBlocked" tabindex="0">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <p class="mb-0 text-muted-2 small"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>A blocked period cannot overlap an <strong>approved</strong> reservation of the same venue.</p>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#blockedModal" data-mode="add"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add blocked period</button>
+      </div>
+      <section class="vrs-card" aria-label="Blocked periods">
+        <div class="table-responsive">
+          <table class="table vrs-table table-hover" id="blockedTable">
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col" class="sortable">Venue<i class="bi bi-arrow-down-up sort-icon" aria-hidden="true"></i></th>
+                <th scope="col" class="sortable" aria-sort="ascending">From<i class="bi bi-sort-up sort-icon" aria-hidden="true"></i></th>
+                <th scope="col">To</th>
+                <th scope="col">Reason</th>
+                <th scope="col">Created by</th>
+                <th scope="col" class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <!-- JSP: <c:forEach items="${blockedPeriods}" var="b"> -->
+            <tbody id="blockedBody"></tbody>
+          </table>
+        </div>
+        <div class="table-foot">
+          <span id="blockedShowing">Showing 1&ndash;3 of 3 blocked periods</span>
+          <nav aria-label="Blocked period pages"><ul class="pagination pagination-sm">
+            <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-left" aria-hidden="true"></i><span class="visually-hidden">Previous</span></span></li>
+            <li class="page-item active" aria-current="page"><span class="page-link">1</span></li>
+            <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="visually-hidden">Next</span></span></li>
+          </ul></nav>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- ===== Add / Edit venue modal ===== -->
+<div class="modal fade" id="venueModal" tabindex="-1" aria-labelledby="vmTitle" aria-hidden="true" data-modal-state="venueadd venueedit">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <!-- JSP: POST /admin/venues/save (venueId empty = INSERT, else UPDATE) -->
+      <form class="needs-validation" novalidate data-demo-submit="venue" action="#" method="post" id="venueForm">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="vmTitle">Add venue</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="venueId" id="vmId">
+          <div class="alert alert-danger small d-flex gap-2 d-none" id="vmServerError" role="alert">
+            <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i><div id="vmServerText">The venue was not saved.</div>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label for="vmCode" class="form-label">Venue code<span class="req" aria-hidden="true">*</span></label>
+              <input type="text" class="form-control text-uppercase" id="vmCode" required maxlength="20" pattern="^[A-Za-z0-9-]{2,20}$" aria-describedby="vmCodeHelp">
+              <div class="invalid-feedback" id="vmCodeFb">Use 2&ndash;20 letters, numbers or hyphens.</div>
+              <div id="vmCodeHelp" class="form-text">Must be unique, e.g. BS-201.</div>
+            </div>
+            <div class="col-md-8">
+              <label for="vmName" class="form-label">Venue name<span class="req" aria-hidden="true">*</span></label>
+              <input type="text" class="form-control" id="vmName" required maxlength="100">
+              <div class="invalid-feedback">Venue name is required.</div>
+            </div>
+            <div class="col-md-8">
+              <label for="vmLoc" class="form-label">Location<span class="req" aria-hidden="true">*</span></label>
+              <input type="text" class="form-control" id="vmLoc" required maxlength="150">
+              <div class="invalid-feedback">Location is required.</div>
+            </div>
+            <div class="col-md-4">
+              <label for="vmCap" class="form-label">Capacity<span class="req" aria-hidden="true">*</span></label>
+              <input type="number" class="form-control" id="vmCap" required min="1" max="5000" step="1">
+              <div class="invalid-feedback">Capacity must be greater than 0.</div>
+            </div>
+            <div class="col-12">
+              <label for="vmFac" class="form-label">Facilities</label>
+              <input type="text" class="form-control" id="vmFac" maxlength="255" aria-describedby="vmFacHelp">
+              <div id="vmFacHelp" class="form-text">Separate with commas, e.g. Projector, PA system, Wi-Fi.</div>
+            </div>
+            <div class="col-12">
+              <label for="vmDesc" class="form-label">Description</label>
+              <textarea class="form-control" id="vmDesc" rows="2" maxlength="500"></textarea>
+            </div>
+            <div class="col-12">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="vmActive" checked>
+                <label class="form-check-label" for="vmActive">Active (bookable and visible in search)</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1" aria-hidden="true"></i>Save venue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Deactivate confirm modal (soft delete) ===== -->
+<div class="modal fade" id="deactivateModal" tabindex="-1" aria-labelledby="dmTitle" aria-hidden="true" data-modal-state="deactivate">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form class="needs-validation" novalidate data-demo-submit="deactivate" action="#" method="post">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="dmTitle"><i class="bi bi-pause-circle text-warning me-2" aria-hidden="true"></i>Deactivate <span class="js-vname">Computer Lab 3</span>?</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-2"><span class="venue-code js-vcode">LAB-C3</span> will be hidden from venue search and cannot be booked.</p>
+          <ul class="small text-muted-2 mb-3">
+            <li>Existing reservations are kept and still appear in reports.</li>
+            <li>You can reactivate the venue at any time.</li>
+          </ul>
+          <div class="alert alert-warning small d-flex gap-2 mb-0 js-vwarn"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+            <div>This venue has <strong>1 upcoming pending request</strong> (#5 Hackathon Briefing, 10 Dec). Review it in Requests.</div></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Keep active</button>
+          <button type="submit" class="btn btn-warning"><i class="bi bi-pause-circle me-1" aria-hidden="true"></i>Yes, deactivate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Add / Edit blocked period modal ===== -->
+<div class="modal fade" id="blockedModal" tabindex="-1" aria-labelledby="bmTitle" aria-hidden="true" data-modal-state="blockedadd">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <!-- JSP: POST /admin/blocked/save (Service checks overlap with APPROVED reservations of the venue) -->
+      <form class="needs-validation" novalidate data-demo-submit="blocked" action="#" method="post" id="blockedForm">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="bmTitle">Add blocked period</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-danger small d-flex gap-2 d-none" id="bmServerError" role="alert">
+            <i class="bi bi-calendar-x" aria-hidden="true"></i><div id="bmServerText"></div>
+          </div>
+          <div class="mb-3">
+            <label for="bmVenue" class="form-label">Venue<span class="req" aria-hidden="true">*</span></label>
+            <select id="bmVenue" class="form-select" required>
+              <option value="">Choose a venue&hellip;</option>
+              <option value="BS-201">BS-201 &middot; Seminar Room 2.01</option>
+              <option value="DK-A01">DK-A01 &middot; Lecture Hall A</option>
+              <option value="LAB-C3">LAB-C3 &middot; Computer Lab 3</option>
+              <option value="MPH-01">MPH-01 &middot; Multipurpose Hall</option>
+              <option value="MR-L1">MR-L1 &middot; Main Meeting Room</option>
+            </select>
+            <div class="invalid-feedback">Choose a venue.</div>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label for="bmFrom" class="form-label">From<span class="req" aria-hidden="true">*</span></label>
+              <input type="datetime-local" id="bmFrom" class="form-control" required step="1800" min="2026-11-15T00:00">
+              <div class="invalid-feedback" id="bmFromFb">Choose a start date and time.</div>
+            </div>
+            <div class="col-sm-6">
+              <label for="bmTo" class="form-label">To<span class="req" aria-hidden="true">*</span></label>
+              <input type="datetime-local" id="bmTo" class="form-control" required step="1800" min="2026-11-15T00:00">
+              <div class="invalid-feedback" id="bmToFb">End must be after the start.</div>
+            </div>
+          </div>
+          <label for="bmReason" class="form-label">Reason<span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="bmReason" class="form-control" required maxlength="255" placeholder="e.g. Faculty examination">
+          <div class="invalid-feedback">Reason is required.</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1" aria-hidden="true"></i>Save blocked period</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Delete blocked period confirm ===== -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="xmTitle" aria-hidden="true" data-modal-state="blockeddelete">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form class="needs-validation" novalidate data-demo-submit="delete" action="#" method="post">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="xmTitle"><i class="bi bi-trash3 text-danger me-2" aria-hidden="true"></i>Delete blocked period <span class="js-bid">#3</span>?</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="p-3 rounded-3 bg-light border small mb-3">
+            <div class="fw-semibold js-breason">Air-conditioning maintenance</div>
+            <div class="text-muted-2 js-bwhen">BS-201 &middot; Fri, 27 Nov 2026, 14:00 &ndash; 17:00</div>
+          </div>
+          <p class="small text-danger mb-0"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i>This cannot be undone. The time becomes bookable again.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger"><i class="bi bi-trash3 me-1" aria-hidden="true"></i>Yes, delete</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<template data-toast-state="saved" data-toast-type="success"><strong>Venue MR-L1 updated.</strong><br>Changes are visible to applicants now.</template>
+
+<!-- JSP: include /WEB-INF/jspf/footer.jspf -->
+<footer class="vrs-footer">
+  <div class="container d-flex flex-wrap justify-content-between gap-2">
+    <span>&copy; 2026 Venue Reservation System (VRS) &middot; CSC584 group project mockup</span>
+    <span><i class="bi bi-person-badge me-1" aria-hidden="true"></i>All names and emails shown are dummy data.</span>
+  </div>
+</footer>
+<!-- /JSP include -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="assets/app.js"></script>
+<script>
+  /* Mockup only: venues, blocked periods and approved reservations from seed.sql. */
+  (function () {
+    const VENUES = [
+      { code: "BS-201", name: "Seminar Room 2.01", loc: "Academic Block B, Level 2", cap: 40, fac: "Smart TV, Whiteboard, Air-conditioning, Wi-Fi", desc: "Flexible seminar room with movable tables for discussions and study groups.", active: true },
+      { code: "DK-A01", name: "Lecture Hall A", loc: "Academic Block A, Level 1", cap: 200, fac: "Projector, PA system, Air-conditioning, Wi-Fi", desc: "Tiered lecture hall suitable for talks, briefings and large classes.", active: true },
+      { code: "LAB-C3", name: "Computer Lab 3", loc: "Computing Block, Level 3", cap: 35, fac: "35 PCs, Projector, Air-conditioning, Wi-Fi", desc: "Computer laboratory for workshops, coding sessions and hackathons.", active: true, pending: "#5 Hackathon Briefing, 10 Dec" },
+      { code: "MPH-01", name: "Multipurpose Hall", loc: "Student Centre, Ground Floor", cap: 500, fac: "Stage, PA system, Stage lighting, Air-conditioning", desc: "Large hall for cultural events, exhibitions and ceremonies.", active: true, pending: "#8 Charity Bazaar Briefing, 28 Nov" },
+      { code: "MR-L1", name: "Main Meeting Room", loc: "Administration Building, Level 1", cap: 20, fac: "Video conferencing, Smart TV, Whiteboard", desc: "Boardroom-style meeting room for committee and department meetings.", active: true },
+      { code: "OC-01", name: "Open Court", loc: "Sports Complex", cap: 150, fac: "Floodlights, Portable PA system", desc: "Outdoor covered court. Currently closed for resurfacing.", active: false },
+    ];
+    const BLOCKED = [
+      { id: 1, code: "DK-A01", from: "2026-11-20T08:00", to: "2026-11-20T13:00", reason: "Faculty examination", by: "Nurul Huda (dummy)" },
+      { id: 3, code: "BS-201", from: "2026-11-27T14:00", to: "2026-11-27T17:00", reason: "Air-conditioning maintenance", by: "Farid Hakim (dummy)" },
+      { id: 2, code: "MPH-01", from: "2026-12-05T08:00", to: "2026-12-06T18:00", reason: "Convocation rehearsal", by: "Nurul Huda (dummy)" },
+    ];
+    const APPROVED = [
+      { id: 9, code: "MR-L1", from: "2026-11-19T09:00", to: "2026-11-19T11:00", act: "Department Meeting" },
+      { id: 10, code: "DK-A01", from: "2026-11-20T14:00", to: "2026-11-20T17:00", act: "AI Awareness Talk" },
+      { id: 1, code: "DK-A01", from: "2026-11-25T14:00", to: "2026-11-25T17:00", act: "Programming Club Talk: Introduction to Java" },
+    ];
+    const $ = (id) => document.getElementById(id);
+    const dt = (s) => new Date(s);
+    const day = (s) => dt(s).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    const tm = (s) => s.slice(11, 16);
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    function renderVenues() {
+      const q = $("venueSearch").value.trim().toLowerCase();
+      $("venueBody").innerHTML = VENUES.filter((v) => !q || `${v.code} ${v.name} ${v.loc}`.toLowerCase().includes(q)).map((v) => `
+        <tr data-code="${v.code}" class="${v.active ? "" : "row-inactive"}">
+          <td data-sort-value="${v.code}"><span class="venue-code">${v.code}</span></td>
+          <td class="fw-semibold text-body">${esc(v.name)}</td>
+          <td>${esc(v.loc)}</td>
+          <td class="text-end" data-sort-value="${v.cap}">${v.cap}</td>
+          <td class="small" style="min-width:200px">${esc(v.fac)}</td>
+          <td>${v.active ? '<span class="active-badge text-bg-success"><i class="bi bi-check-circle me-1"></i>Active</span>'
+                         : '<span class="active-badge text-bg-secondary"><i class="bi bi-pause-circle me-1"></i>Inactive</span>'}</td>
+          <td class="text-end text-nowrap">
+            <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#venueModal" data-mode="edit" data-code="${v.code}"><i class="bi bi-pencil me-1"></i>Edit</button>
+            ${v.active ? `<button class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#deactivateModal" data-code="${v.code}"><i class="bi bi-pause-circle me-1"></i>Deactivate</button>`
+                       : `<button class="btn btn-sm btn-outline-success" data-action="reactivate" data-code="${v.code}"><i class="bi bi-play-circle me-1"></i>Reactivate</button>`}
+          </td>
+        </tr>`).join("");
+      const act = VENUES.filter((v) => v.active).length;
+      $("venueShowing").textContent = `Showing ${VENUES.length} venues (${act} active, ${VENUES.length - act} inactive)`;
+    }
+
+    function renderBlocked() {
+      $("blockedBody").innerHTML = BLOCKED.map((b) => `
+        <tr data-id="${b.id}">
+          <td class="fw-semibold">#${b.id}</td>
+          <td data-sort-value="${b.code}"><span class="venue-code">${b.code}</span></td>
+          <td class="when" data-sort-value="${b.from}">${day(b.from)}<div class="small text-muted-2">${tm(b.from)}</div></td>
+          <td class="when">${day(b.to)}<div class="small text-muted-2">${tm(b.to)}</div></td>
+          <td>${esc(b.reason)}</td>
+          <td class="small">${b.by}</td>
+          <td class="text-end text-nowrap">
+            <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#blockedModal" data-mode="edit" data-id="${b.id}"><i class="bi bi-pencil me-1"></i>Edit</button>
+            <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal" data-id="${b.id}"><i class="bi bi-trash3 me-1"></i>Delete</button>
+          </td>
+        </tr>`).join("");
+      $("blockedShowing").textContent = `Showing ${BLOCKED.length} blocked periods`;
+      document.querySelector("#tabBlocked .count").textContent = BLOCKED.length;
+    }
+
+    /* ---------- Venue add / edit ---------- */
+    let editing = null;
+    const vf = $("venueForm");
+    function resetForm(form) {
+      form.classList.remove("was-validated");
+      form.querySelectorAll(".is-invalid").forEach((x) => x.classList.remove("is-invalid"));
+      form.querySelectorAll("input,textarea,select").forEach((x) => x.setCustomValidity(""));
+    }
+    function fillVenue(mode, code) {
+      resetForm(vf); $("vmServerError").classList.add("d-none");
+      editing = mode === "edit" ? VENUES.find((v) => v.code === code) : null;
+      const v = editing || { code: "", name: "", loc: "", cap: "", fac: "", desc: "", active: true };
+      $("vmTitle").innerHTML = editing ? `Edit venue <span class="venue-code ms-1">${v.code}</span>` : "Add venue";
+      $("vmId").value = editing ? v.code : "";
+      $("vmCode").value = v.code; $("vmName").value = v.name; $("vmLoc").value = v.loc; $("vmCap").value = v.cap;
+      $("vmFac").value = v.fac; $("vmDesc").value = v.desc; $("vmActive").checked = v.active;
+    }
+    function serverError(text, field, fb) {
+      $("vmServerText").innerHTML = text; $("vmServerError").classList.remove("d-none");
+      field.classList.add("is-invalid"); if (fb) $("vmCodeFb").textContent = fb;
+    }
+    $("venueModal").addEventListener("show.bs.modal", (ev) => {
+      const t = ev.relatedTarget;
+      $("vmCodeFb").textContent = "Use 2–20 letters, numbers or hyphens.";
+      if (t) return fillVenue(t.dataset.mode, t.dataset.code);
+      if (VRS.state === "venueedit") {           // pre-filled Edit of MR-L1, code changed to an existing one
+        fillVenue("edit", "MR-L1"); $("vmCode").value = "BS-201";
+        serverError("<strong>The venue was not saved.</strong> Venue code <strong>BS-201</strong> already exists.", $("vmCode"), "Venue code already exists. Choose a different code.");
+      }
+      if (VRS.state === "venueadd") {
+        fillVenue("add");
+        Object.assign($("vmCode"), { value: "SR-301" }); $("vmName").value = "Seminar Room 3.01";
+        $("vmLoc").value = "Academic Block B, Level 3"; $("vmCap").value = "0"; $("vmFac").value = "Smart TV, Whiteboard";
+        $("vmCap").classList.add("is-invalid");
+      }
+    });
+    VRS.handlers.venue = function () {
+      const code = $("vmCode").value.trim().toUpperCase();
+      $("vmServerError").classList.add("d-none");
+      if (VENUES.some((v) => v.code === code && v !== editing)) {   // UNIQUE(venue_code), checked by the server
+        vf.classList.remove("was-validated");
+        return serverError(`<strong>The venue was not saved.</strong> Venue code <strong>${esc(code)}</strong> already exists.`, $("vmCode"), "Venue code already exists. Choose a different code.");
+      }
+      const data = { code, name: $("vmName").value.trim(), loc: $("vmLoc").value.trim(), cap: Number($("vmCap").value),
+                     fac: $("vmFac").value.trim(), desc: $("vmDesc").value.trim(), active: $("vmActive").checked };
+      if (editing) Object.assign(editing, data); else { VENUES.push(data); VENUES.sort((a, b) => a.code.localeCompare(b.code)); }
+      bootstrap.Modal.getOrCreateInstance($("venueModal")).hide();
+      VRS.toast(`<strong>Venue ${esc(code)} ${editing ? "updated" : "added"}.</strong><br>Changes are visible to applicants now.`, "success");
+      document.querySelector("#tabVenues .count").textContent = VENUES.length;
+      renderVenues();
+    };
+
+    /* ---------- Deactivate / reactivate ---------- */
+    let deact = null;
+    $("deactivateModal").addEventListener("show.bs.modal", (ev) => {
+      deact = VENUES.find((v) => v.code === (ev.relatedTarget ? ev.relatedTarget.dataset.code : "LAB-C3"));
+      document.querySelectorAll(".js-vname").forEach((e) => (e.textContent = deact.name));
+      document.querySelectorAll(".js-vcode").forEach((e) => (e.textContent = deact.code));
+      const w = document.querySelector(".js-vwarn");
+      w.classList.toggle("d-none", !deact.pending);
+      if (deact.pending) w.querySelector("div").innerHTML = `This venue has <strong>1 upcoming pending request</strong> (${deact.pending}). Review it in Requests.`;
+    });
+    VRS.handlers.deactivate = function () {
+      deact.active = false;
+      bootstrap.Modal.getOrCreateInstance($("deactivateModal")).hide();
+      VRS.toast(`<strong>${esc(deact.name)} deactivated.</strong><br>It no longer appears in venue search.`, "success");
+      renderVenues();
+    };
+    $("venueBody").addEventListener("click", (ev) => {
+      const b = ev.target.closest('[data-action="reactivate"]'); if (!b) return;
+      const v = VENUES.find((x) => x.code === b.dataset.code); v.active = true;
+      VRS.toast(`<strong>${esc(v.name)} reactivated.</strong><br>Applicants can book it again.`, "success");
+      renderVenues();
+    });
+    $("venueSearch").addEventListener("input", renderVenues);
+
+    /* ---------- Blocked periods ---------- */
+    let editingB = null;
+    const bf = $("blockedForm");
+    $("blockedModal").addEventListener("show.bs.modal", (ev) => {
+      resetForm(bf); $("bmServerError").classList.add("d-none");
+      const t = ev.relatedTarget;
+      editingB = t && t.dataset.mode === "edit" ? BLOCKED.find((b) => b.id === Number(t.dataset.id)) : null;
+      const b = editingB || { code: "", from: "", to: "", reason: "" };
+      $("bmTitle").textContent = editingB ? `Edit blocked period #${b.id}` : "Add blocked period";
+      $("bmVenue").value = b.code; $("bmFrom").value = b.from; $("bmTo").value = b.to; $("bmReason").value = b.reason;
+      if (!t && VRS.state === "blockedadd") {
+        $("bmVenue").value = "DK-A01"; $("bmFrom").value = "2026-11-25T13:00"; $("bmTo").value = "2026-11-25T15:00"; $("bmReason").value = "Projector replacement";
+        overlapError(APPROVED[2]);
+      }
+    });
+    function overlapError(r) {
+      $("bmServerText").innerHTML = `<strong>Not saved: overlaps an approved reservation.</strong><br>#${r.id} ${esc(r.act)} uses ${r.code} on ${day(r.from)}, ${tm(r.from)}&ndash;${tm(r.to)}. Choose another time, or cancel that booking first.`;
+      $("bmServerError").classList.remove("d-none");
+      $("bmFrom").classList.add("is-invalid"); $("bmTo").classList.add("is-invalid");
+      $("bmFromFb").textContent = "Overlaps approved reservation #" + r.id + ".";
+      $("bmToFb").textContent = "Overlaps approved reservation #" + r.id + ".";
+    }
+    const orderB = () => $("bmTo").setCustomValidity($("bmFrom").value && $("bmTo").value && $("bmTo").value <= $("bmFrom").value ? "order" : "");
+    ["bmFrom", "bmTo"].forEach((id) => $(id).addEventListener("input", () => { orderB(); $("bmFromFb").textContent = "Choose a start date and time."; $("bmToFb").textContent = "End must be after the start."; }));
+    bf.addEventListener("submit", orderB, true);
+    VRS.handlers.blocked = function () {
+      const code = $("bmVenue").value, from = $("bmFrom").value, to = $("bmTo").value;
+      const clash = APPROVED.find((r) => r.code === code && from < r.to && to > r.from);   // same overlap rule as bookings
+      if (clash) { bf.classList.remove("was-validated"); return overlapError(clash); }
+      const data = { code, from, to, reason: $("bmReason").value.trim(), by: "Nurul Huda (dummy)" };
+      if (editingB) Object.assign(editingB, data); else BLOCKED.push(Object.assign({ id: Math.max(...BLOCKED.map((b) => b.id)) + 1 }, data));
+      BLOCKED.sort((a, b) => a.from.localeCompare(b.from));
+      bootstrap.Modal.getOrCreateInstance($("blockedModal")).hide();
+      VRS.toast(`<strong>Blocked period saved.</strong><br>${code} is blocked ${day(from)}, ${tm(from)}&ndash;${tm(to)}.`, "success");
+      renderBlocked();
+    };
+
+    let delB = null;
+    $("deleteModal").addEventListener("show.bs.modal", (ev) => {
+      delB = BLOCKED.find((b) => b.id === (ev.relatedTarget ? Number(ev.relatedTarget.dataset.id) : 3));
+      document.querySelector(".js-bid").textContent = "#" + delB.id;
+      document.querySelector(".js-breason").textContent = delB.reason;
+      document.querySelector(".js-bwhen").textContent = `${delB.code} · ${day(delB.from)}, ${tm(delB.from)} – ${delB.from.slice(0, 10) === delB.to.slice(0, 10) ? "" : day(delB.to) + ", "}${tm(delB.to)}`;
+    });
+    VRS.handlers.delete = function () {
+      BLOCKED.splice(BLOCKED.indexOf(delB), 1);
+      bootstrap.Modal.getOrCreateInstance($("deleteModal")).hide();
+      VRS.toast(`<strong>Blocked period #${delB.id} deleted.</strong><br>The time is bookable again.`, "success");
+      renderBlocked();
+    };
+
+    // tab + breadcrumb
+    document.querySelectorAll('.vrs-tabs [data-bs-toggle="tab"]').forEach((t) => t.addEventListener("shown.bs.tab", () => {
+      $("crumbTab").textContent = t.id === "tabBlocked" ? "Blocked periods" : "Venues";
+    }));
+
+    renderVenues();
+    renderBlocked();
+    if (VRS.state.startsWith("blocked") || new URLSearchParams(location.search).get("tab") === "blocked") {
+      bootstrap.Tab.getOrCreateInstance($("tabBlocked")).show();
+      $("crumbTab").textContent = "Blocked periods";
+    }
+  })();
+</script>
+</body>
+</html>

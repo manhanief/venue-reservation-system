@@ -1,0 +1,301 @@
+<!doctype html>
+<!-- VRS mockup 5.5b | Pending requests: approve / reject (Flow 3a: steps 3a.1-3a.12) | future view: /WEB-INF/views/admin/requests.jsp -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Requests | VRS Admin</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body data-states="default=#7 selected: conflict found|clean=#8 selected: no conflict|approve=Approve confirm modal|approved=After approve (toast)|reject=Reject modal|rejecterror=Reject modal: remarks required">
+
+<!-- JSP: include /WEB-INF/jspf/navbar_admin.jspf (active = requests) -->
+<nav class="navbar navbar-expand-lg navbar-dark vrs-navbar">
+  <div class="container">
+    <a class="navbar-brand text-white" href="admin_dashboard.html">
+      <span class="brand-mark"><i class="bi bi-building-check" aria-hidden="true"></i></span>
+      <span class="brand-name">VRS<span class="brand-sub">Administrator</span></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+            aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto ms-lg-4 gap-lg-1">
+        <li class="nav-item"><a class="nav-link" href="admin_dashboard.html"><i class="bi bi-speedometer2" aria-hidden="true"></i>Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link active" aria-current="page" href="admin_requests.html"><i class="bi bi-inbox" aria-hidden="true"></i>Requests <span class="badge rounded-pill status-pending" id="navCount">4</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="admin_venues.html"><i class="bi bi-buildings" aria-hidden="true"></i>Venues &amp; Blocked Periods</a></li>
+        <li class="nav-item"><a class="nav-link" href="admin_reports.html"><i class="bi bi-bar-chart-line" aria-hidden="true"></i>Reports</a></li>
+      </ul>
+      <div class="user-area d-flex align-items-center justify-content-between gap-3">
+        <div class="user-chip">
+          <span class="user-avatar" aria-hidden="true">NH</span>
+          <span>Nurul Huda (dummy) <span class="role-pill ms-1">Admin</span></span>
+        </div>
+        <a class="btn btn-sm btn-outline-light" href="login.html?state=loggedout"><i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Logout</a>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- /JSP include -->
+
+<header class="vrs-pagehead py-3">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="admin_dashboard.html"><i class="bi bi-house-door me-1" aria-hidden="true"></i>Admin</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Requests</li>
+      </ol>
+    </nav>
+    <h1>Pending requests</h1>
+    <p class="lead-sm">Oldest first. Select a request to see the automatic conflict check, then approve or reject it.</p>
+  </div>
+</header>
+
+<main class="py-4">
+  <div class="container">
+    <div class="row g-4">
+
+      <!-- ===== Master: pending list ===== -->
+      <div class="col-lg-5">
+        <section class="vrs-card" aria-labelledby="listTitle">
+          <div class="vrs-card-head d-flex justify-content-between align-items-center gap-2">
+            <h2 id="listTitle" class="section-title">Pending <span class="badge rounded-pill status-pending ms-1" id="listCount">4</span></h2>
+            <div class="input-group input-group-sm" style="max-width: 210px;">
+              <span class="input-group-text bg-white"><i class="bi bi-search" aria-hidden="true"></i></span>
+              <input type="search" class="form-control" id="reqSearch" placeholder="Search" aria-label="Search pending requests">
+            </div>
+          </div>
+          <!-- JSP: <c:forEach items="${pending}" var="r"> ORDER BY created_at ASC -->
+          <div class="list-group list-group-flush req-list" id="reqList" role="listbox" aria-label="Pending requests"></div>
+          <div class="text-center text-muted-2 small p-4 d-none" id="listEmpty"><i class="bi bi-inbox fs-3 d-block mb-1" aria-hidden="true"></i>No pending requests. Nice work!</div>
+        </section>
+      </div>
+
+      <!-- ===== Detail panel ===== -->
+      <div class="col-lg-7">
+        <section class="vrs-card sticky-lg" aria-labelledby="detTitle" id="detail">
+          <div class="vrs-card-head d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h2 id="detTitle" class="section-title"><span id="dId">#7</span> <span id="dActivity">Robotics Workshop</span></h2>
+            <span class="status-badge status-pending"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Pending</span>
+          </div>
+          <div class="p-3 p-md-4">
+            <dl class="summary-list mb-3">
+              <div><dt><i class="bi bi-person" aria-hidden="true"></i>Applicant</dt><dd><span id="dName"></span><div class="small text-muted-2 fw-normal" id="dEmail"></div></dd></div>
+              <div><dt><i class="bi bi-building" aria-hidden="true"></i>Venue</dt><dd><span id="dVenue"></span><div class="small text-muted-2 fw-normal" id="dLoc"></div></dd></div>
+              <div><dt><i class="bi bi-calendar3" aria-hidden="true"></i>Date &amp; time</dt><dd id="dWhen"></dd></div>
+              <div><dt><i class="bi bi-people" aria-hidden="true"></i>Attendees vs capacity</dt>
+                <dd class="flex-grow-1"><span id="dPax"></span><div class="cap-bar mt-1" style="max-width:260px"><span id="dPaxBar"></span></div></dd></div>
+              <div><dt><i class="bi bi-chat-left-text" aria-hidden="true"></i>Purpose</dt><dd class="fw-normal" id="dPurpose"></dd></div>
+              <div><dt><i class="bi bi-clock-history" aria-hidden="true"></i>Submitted</dt><dd class="fw-normal" id="dSubmitted"></dd></div>
+            </dl>
+
+            <!-- Automatic conflict check (same rule as the applicant check; re-run inside the approve transaction) -->
+            <div id="checkBox" class="result-box mb-3">
+              <div class="result-title mb-1" id="checkTitle"></div>
+              <p class="small mb-2" id="checkText"></p>
+              <ul class="check-list" id="checkList"></ul>
+              <div class="timeline mt-2" aria-hidden="true">
+                <div class="tl-track" id="dTrack"></div>
+                <div class="tl-ticks">
+                  <span style="left:0%;transform:none">08:00</span><span style="left:28.571%">12:00</span>
+                  <span style="left:57.143%">16:00</span><span style="left:85.714%" class="tl-minor">20:00</span><span style="left:100%;transform:translateX(-100%)">22:00</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-end gap-2">
+              <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#rejectModal"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Reject</button>
+              <span id="approveWrap" tabindex="0">
+                <button type="button" class="btn btn-success" id="approveBtn" data-bs-toggle="modal" data-bs-target="#approveModal"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Approve</button>
+              </span>
+            </div>
+            <p class="small text-danger text-end mt-2 mb-0" id="approveHint"></p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ===== Approve confirm modal ===== -->
+<div class="modal fade" id="approveModal" tabindex="-1" aria-labelledby="apTitle" aria-hidden="true" data-modal-state="approve">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <!-- JSP: POST /admin/requests/approve (transaction: SELECT venue FOR UPDATE, re-check overlap, UPDATE + INSERT approval) -->
+      <form class="needs-validation" novalidate data-demo-submit="approve" action="#" method="post">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="apTitle"><i class="bi bi-check2-circle text-success me-2" aria-hidden="true"></i>Approve request <span class="js-id">#8</span>?</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="p-3 rounded-3 bg-light border small mb-3">
+            <div class="fw-semibold js-activity">Charity Bazaar Briefing</div>
+            <div class="text-muted-2 js-summary">MPH-01 &middot; Sat, 28 Nov 2026 &middot; 09:00&ndash;12:00 &middot; 250 pax</div>
+          </div>
+          <div class="alert alert-success small d-flex gap-2 mb-3"><i class="bi bi-shield-check" aria-hidden="true"></i>
+            <div>Automatic check: <strong>no overlap</strong> with approved bookings or blocked periods. The system checks again while saving.</div></div>
+          <label for="apRemarks" class="form-label">Remarks to applicant <span class="text-muted-2 fw-normal">(optional)</span></label>
+          <textarea class="form-control" id="apRemarks" rows="2" maxlength="255" placeholder="e.g. Please return the keys after the event."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-success"><i class="bi bi-check2 me-1" aria-hidden="true"></i>Yes, approve</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Reject modal: remarks REQUIRED ===== -->
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rjTitle" aria-hidden="true" data-modal-state="reject rejecterror">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form class="needs-validation" novalidate data-demo-submit="reject" action="#" method="post">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="rjTitle"><i class="bi bi-x-octagon text-danger me-2" aria-hidden="true"></i>Reject request <span class="js-id">#7</span>?</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="p-3 rounded-3 bg-light border small mb-3">
+            <div class="fw-semibold js-activity">Robotics Workshop</div>
+            <div class="text-muted-2 js-summary">DK-A01 &middot; Wed, 25 Nov 2026 &middot; 15:00&ndash;18:00 &middot; 150 pax</div>
+          </div>
+          <div class="d-flex justify-content-between align-items-end">
+            <label for="rjRemarks" class="form-label">Remarks to applicant<span class="req" aria-hidden="true">*</span></label>
+            <span class="small text-muted-2" data-counter-for="rjRemarks"></span>
+          </div>
+          <textarea class="form-control" id="rjRemarks" rows="3" required minlength="5" maxlength="255" data-invalid-state="rejecterror"
+                    data-state-value="reject:Lecture Hall A is already booked from 14:00 to 17:00. Please choose 17:00 or later."
+                    placeholder="Explain why, and suggest an alternative if possible."></textarea>
+          <div class="invalid-feedback">Remarks are required when rejecting a request (at least 5 characters).</div>
+          <div class="form-text">The applicant sees these remarks in My Reservations.</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Reject request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- JSP: include /WEB-INF/jspf/footer.jspf -->
+<footer class="vrs-footer">
+  <div class="container d-flex flex-wrap justify-content-between gap-2">
+    <span>&copy; 2026 Venue Reservation System (VRS) &middot; CSC584 group project mockup</span>
+    <span><i class="bi bi-person-badge me-1" aria-hidden="true"></i>All names and emails shown are dummy data.</span>
+  </div>
+</footer>
+<!-- /JSP include -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="assets/app.js"></script>
+<script>
+  /* Mockup only: the four Pending rows from seed.sql and the approved/blocked items on their dates. */
+  (function () {
+    const REQ = [
+      { id: 2, act: "Enterprise Programming Study Group", name: "Aina Sofea (dummy)", email: "aina@student.example.edu.my",
+        code: "BS-201", venue: "Seminar Room 2.01", loc: "Academic Block B, Level 2", cap: 40, date: "Wed, 18 Nov 2026", s: "10:00", e: "12:00", pax: 25,
+        purpose: "Weekly group revision of Servlets, JSP and JDBC before the test.", sub: "Thu, 12 Nov 2026, 21:40", day: [] },
+      { id: 7, act: "Robotics Workshop", name: "Daniel Lim (dummy)", email: "daniel@student.example.edu.my",
+        code: "DK-A01", venue: "Lecture Hall A", loc: "Academic Block A, Level 1", cap: 200, date: "Wed, 25 Nov 2026", s: "15:00", e: "18:00", pax: 150,
+        purpose: "Hands-on workshop on building and programming simple line-following robots.", sub: "Fri, 13 Nov 2026, 11:45",
+        day: [{ s: "14:00", e: "17:00", kind: "booked", ref: "#1 Programming Club Talk: Introduction to Java" }] },
+      { id: 8, act: "Charity Bazaar Briefing", name: "Priya Nair (dummy)", email: "priya@student.example.edu.my",
+        code: "MPH-01", venue: "Multipurpose Hall", loc: "Student Centre, Ground Floor", cap: 500, date: "Sat, 28 Nov 2026", s: "09:00", e: "12:00", pax: 250,
+        purpose: "Briefing for stall owners and volunteers before the charity bazaar.", sub: "Sat, 14 Nov 2026, 09:10", day: [] },
+      { id: 5, act: "Hackathon Briefing", name: "Aina Sofea (dummy)", email: "aina@student.example.edu.my",
+        code: "LAB-C3", venue: "Computer Lab 3", loc: "Computing Block, Level 3", cap: 35, date: "Thu, 10 Dec 2026", s: "09:00", e: "12:00", pax: 30,
+        purpose: "Briefing and environment set-up for teams joining the campus hackathon.", sub: "Sat, 14 Nov 2026, 15:30", day: [] },
+    ];
+    const $ = (id) => document.getElementById(id);
+    const mins = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+    const pct = (m) => ((m - 480) / 840) * 100;
+    const clashOf = (r) => r.day.find((x) => mins(r.s) < mins(x.e) && mins(r.e) > mins(x.s));
+    let list = REQ.slice(), current = null;
+
+    function renderList() {
+      const q = $("reqSearch").value.trim().toLowerCase();
+      const shown = list.filter((r) => !q || `${r.act} ${r.name} ${r.code}`.toLowerCase().includes(q));
+      $("reqList").innerHTML = shown.map((r) => `
+        <button type="button" class="list-group-item list-group-item-action${current && r.id === current.id ? " active" : ""}" data-id="${r.id}" role="option" aria-selected="${current && r.id === current.id}">
+          <div class="d-flex justify-content-between gap-2">
+            <span class="req-title">#${r.id} ${r.act}</span>
+            ${clashOf(r) ? '<span class="flag flag-conflict"><i class="bi bi-exclamation-triangle"></i>Conflict</span>' : '<span class="flag flag-ok"><i class="bi bi-check-circle"></i>Clear</span>'}
+          </div>
+          <div class="req-meta mt-1"><i class="bi bi-person me-1"></i>${r.name}</div>
+          <div class="req-meta"><span class="venue-code me-1">${r.code}</span>${r.date} &middot; ${r.s}&ndash;${r.e} &middot; ${r.pax} pax</div>
+        </button>`).join("");
+      [$("listCount"), $("navCount")].forEach((el) => (el.textContent = list.length));
+      $("listEmpty").classList.toggle("d-none", list.length > 0);
+      $("detail").classList.toggle("d-none", list.length === 0);
+    }
+
+    function select(id) {
+      current = list.find((r) => r.id === id) || list[0];
+      if (!current) return renderList();
+      const r = current, clash = clashOf(r), hrs = (mins(r.e) - mins(r.s)) / 60;
+      $("dId").textContent = "#" + r.id; $("dActivity").textContent = r.act;
+      $("dName").textContent = r.name; $("dEmail").textContent = r.email;
+      $("dVenue").innerHTML = `${r.venue} <span class="venue-code ms-1">${r.code}</span>`; $("dLoc").textContent = r.loc;
+      $("dWhen").innerHTML = `${r.date}<div class="small text-muted-2 fw-normal">${r.s} &ndash; ${r.e} (${hrs} hours)</div>`;
+      $("dPax").innerHTML = `${r.pax} <span class="text-muted-2 fw-normal">/ ${r.cap} capacity (${Math.round((r.pax / r.cap) * 100)}%)</span>`;
+      $("dPaxBar").style.width = Math.min(100, (r.pax / r.cap) * 100) + "%";
+      $("dPurpose").textContent = r.purpose; $("dSubmitted").textContent = r.sub;
+      $("checkBox").className = `result-box mb-3 ${clash ? "conflict" : "available"}`;
+      $("checkTitle").innerHTML = clash ? '<i class="bi bi-exclamation-octagon-fill"></i>CONFLICT FOUND' : '<i class="bi bi-shield-check"></i>NO CONFLICT';
+      $("checkText").innerHTML = clash
+        ? `Overlaps approved reservation <strong>${clash.ref}</strong>, ${clash.s}&ndash;${clash.e}, at ${r.code}. Approving would double-book the venue.`
+        : `${r.code} has no approved booking or blocked period between ${r.s} and ${r.e} on ${r.date}.`;
+      const item = (ok, t) => `<li><i class="bi ${ok ? "bi-check-circle-fill" : "bi-x-circle-fill"}"></i><span>${t}</span></li>`;
+      $("checkList").innerHTML = item(true, "Venue is active") + item(r.pax <= r.cap, `Attendees within capacity (${r.pax} &le; ${r.cap})`) +
+        item(true, "Start time is in the future") + item(!clash, clash ? `Overlaps approved booking ${clash.ref.split(" ")[0]}` : "No overlap with approved bookings") +
+        item(true, "No overlap with blocked periods");
+      $("dTrack").innerHTML = r.day.map((x) => `<div class="tl-block ${x.kind}" style="left:${pct(mins(x.s))}%;width:${pct(mins(x.e)) - pct(mins(x.s))}%">${x.ref.split(" ")[0]} booked</div>`).join("") +
+        `<div class="tl-block request${clash ? " conflict" : ""}" style="left:${pct(mins(r.s))}%;width:${pct(mins(r.e)) - pct(mins(r.s))}%">#${r.id} request</div>`;
+      $("approveBtn").disabled = !!clash;
+      $("approveHint").innerHTML = clash ? '<i class="bi bi-lock me-1"></i>Approve is disabled while the request overlaps an approved booking. Reject it with remarks, or ask the applicant to change the time.' : "";
+      document.querySelectorAll(".modal .js-id").forEach((el) => (el.textContent = "#" + r.id));
+      document.querySelectorAll(".modal .js-activity").forEach((el) => (el.textContent = r.act));
+      document.querySelectorAll(".modal .js-summary").forEach((el) => (el.innerHTML = `${r.code} &middot; ${r.date} &middot; ${r.s}&ndash;${r.e} &middot; ${r.pax} pax`));
+      renderList();
+    }
+
+    function decide(kind) {
+      const r = current;
+      list = list.filter((x) => x.id !== r.id);
+      bootstrap.Modal.getOrCreateInstance($(kind === "approve" ? "approveModal" : "rejectModal")).hide();
+      VRS.toast(kind === "approve"
+        ? `<strong>Request #${r.id} approved.</strong><br>${r.name} will see the new status.`
+        : `<strong>Request #${r.id} rejected.</strong><br>Your remarks were sent to ${r.name}.`, kind === "approve" ? "success" : "info");
+      select(list[0] && list[0].id);
+    }
+    VRS.handlers.approve = () => decide("approve");
+    VRS.handlers.reject = () => decide("reject");
+
+    $("reqList").addEventListener("click", (ev) => { const b = ev.target.closest("[data-id]"); if (b) select(Number(b.dataset.id)); });
+    $("reqSearch").addEventListener("input", renderList);
+    ["approveModal", "rejectModal"].forEach((id) => $(id).addEventListener("hidden.bs.modal", () => {
+      const f = $(id).querySelector("form"); f.classList.remove("was-validated");
+      f.querySelectorAll(".is-invalid").forEach((x) => x.classList.remove("is-invalid"));
+    }));
+
+    // Choose the request for the state the page opened in (runs before app.js opens any modal).
+    const params = new URLSearchParams(location.search);
+    const startId = Number(params.get("id")) || ({ clean: 8, approve: 8, approved: 8 }[VRS.state] || 7);
+    select(startId);
+    if (VRS.state === "approved") {
+      document.addEventListener("DOMContentLoaded", () => {
+        list = list.filter((x) => x.id !== 8);
+        select(2);
+        VRS.toast("<strong>Request #8 approved.</strong><br>Priya Nair (dummy) will see the new status.", "success");
+      });
+    }
+    if (VRS.state === "rejecterror") document.querySelector("#rejectModal form").classList.add("was-validated");
+  })();
+</script>
+</body>
+</html>

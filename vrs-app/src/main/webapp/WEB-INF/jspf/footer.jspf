@@ -1,0 +1,15 @@
+<%-- Footer, one-time toast (Flash), scripts. --%>
+<footer class="vrs-footer">
+  <div class="container d-flex flex-wrap justify-content-between gap-2">
+    <span>&copy; 2026 Venue Reservation System (VRS) &middot; CSC584 group project</span>
+    <span><i class="bi bi-person-badge me-1" aria-hidden="true"></i>All names and emails shown are dummy data.</span>
+  </div>
+</footer>
+
+<c:if test="${not empty sessionScope.flash}">
+  <div id="flash" hidden data-type="<c:out value='${sessionScope.flash.type}' />" data-text="<c:out value='${sessionScope.flash.text}' />"></div>
+  <c:remove var="flash" scope="session" />
+</c:if>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="${ctx}/assets/app.js"></script>

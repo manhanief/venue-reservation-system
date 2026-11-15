@@ -1,0 +1,292 @@
+<!doctype html>
+<!-- VRS mockup 5.2b | Venue detail + check availability (Flow 2: steps 2.9-2.15) | future view: /WEB-INF/views/applicant/venue_detail.jsp -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lecture Hall A | Venue Reservation System</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body data-states="default=Conflict result|available=Available result|invalid=Invalid input (inline errors)|initial=Before checking">
+
+<!-- JSP: include /WEB-INF/jspf/navbar_applicant.jspf (active = venues) -->
+<nav class="navbar navbar-expand-lg navbar-dark vrs-navbar">
+  <div class="container">
+    <a class="navbar-brand text-white" href="venues.html">
+      <span class="brand-mark"><i class="bi bi-building-check" aria-hidden="true"></i></span>
+      <span class="brand-name">VRS<span class="brand-sub">Venue Reservation System</span></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+            aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto ms-lg-4 gap-lg-1">
+        <li class="nav-item"><a class="nav-link active" aria-current="page" href="venues.html"><i class="bi bi-building" aria-hidden="true"></i>Venues</a></li>
+        <li class="nav-item"><a class="nav-link" href="my_reservations.html"><i class="bi bi-calendar-check" aria-hidden="true"></i>My Reservations</a></li>
+      </ul>
+      <div class="user-area d-flex align-items-center justify-content-between gap-3">
+        <div class="user-chip">
+          <span class="user-avatar" aria-hidden="true">AS</span>
+          <span>Aina Sofea (dummy) <span class="role-pill ms-1">Applicant</span></span>
+        </div>
+        <a class="btn btn-sm btn-outline-light" href="login.html?state=loggedout"><i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Logout</a>
+      </div>
+    </div>
+  </div>
+</nav>
+<!-- /JSP include -->
+
+<header class="vrs-pagehead py-3">
+  <div class="container d-flex flex-wrap align-items-end justify-content-between gap-3">
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="venues.html"><i class="bi bi-house-door me-1" aria-hidden="true"></i>Home</a></li>
+          <li class="breadcrumb-item"><a href="venues.html">Find a venue</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Lecture Hall A</li>
+        </ol>
+      </nav>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <h1>Lecture Hall A</h1>
+        <span class="venue-code">DK-A01</span>
+        <span class="active-badge text-bg-success"><i class="bi bi-check-circle me-1" aria-hidden="true"></i>Active</span>
+      </div>
+      <p class="lead-sm"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>Academic Block A, Level 1 &middot; Capacity 200</p>
+    </div>
+    <a href="venues.html" class="btn btn-light border btn-sm"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to venues</a>
+  </div>
+</header>
+
+<main class="py-4">
+  <div class="container">
+    <div class="row g-4">
+
+      <!-- ===== Left: venue info + day schedule ===== -->
+      <div class="col-lg-7 d-flex flex-column gap-4">
+
+        <section class="vrs-card" aria-labelledby="infoTitle">
+          <div class="vrs-card-head d-flex align-items-center gap-2"><i class="bi bi-info-circle text-primary" aria-hidden="true"></i><h2 id="infoTitle" class="section-title">Venue information</h2></div>
+          <div class="p-3 p-md-4">
+            <p class="mb-3">Tiered lecture hall suitable for talks, briefings and large classes.</p>
+            <dl class="summary-list">
+              <div><dt><i class="bi bi-upc" aria-hidden="true"></i>Venue code</dt><dd>DK-A01</dd></div>
+              <div><dt><i class="bi bi-geo-alt" aria-hidden="true"></i>Location</dt><dd>Academic Block A, Level 1</dd></div>
+              <div><dt><i class="bi bi-people" aria-hidden="true"></i>Capacity</dt><dd>200 people</dd></div>
+              <div><dt><i class="bi bi-tools" aria-hidden="true"></i>Facilities</dt>
+                <dd class="fw-normal">
+                  <ul class="list-unstyled mb-0 facility-grid">
+                    <li><i class="bi bi-check2 text-success me-1" aria-hidden="true"></i>Projector</li>
+                    <li><i class="bi bi-check2 text-success me-1" aria-hidden="true"></i>PA system</li>
+                    <li><i class="bi bi-check2 text-success me-1" aria-hidden="true"></i>Air-conditioning</li>
+                    <li><i class="bi bi-check2 text-success me-1" aria-hidden="true"></i>Wi-Fi</li>
+                  </ul>
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
+        <!-- JSP: schedule = approved reservations + blocked_periods for venue_id and date -->
+        <section class="vrs-card" aria-labelledby="schedTitle">
+          <div class="vrs-card-head d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2"><i class="bi bi-calendar3 text-primary" aria-hidden="true"></i>
+              <h2 id="schedTitle" class="section-title">Schedule for <span id="schedDate">Fri, 20 Nov 2026</span></h2></div>
+            <div class="tl-legend">
+              <span><i style="background:#6c757d"></i>Blocked</span>
+              <span><i style="background:#198754"></i>Booked (approved)</span>
+              <span><i style="border:2px dashed #1f4e79;background:#e8f0f8"></i>Your time</span>
+            </div>
+          </div>
+          <div class="p-3 p-md-4">
+            <div class="timeline" aria-hidden="true">
+              <div class="tl-track" id="tlTrack">
+                <div class="tl-block blocked" style="left:0%;width:35.714%">Blocked</div>
+                <div class="tl-block booked" style="left:42.857%;width:21.429%">Booked</div>
+                <div class="tl-block request conflict" id="reqBar" style="left:50%;width:21.429%">Your time</div>
+              </div>
+              <div class="tl-ticks">
+                <span style="left:0%;transform:none">08:00</span><span style="left:14.286%" class="tl-minor">10:00</span><span style="left:28.571%">12:00</span>
+                <span style="left:42.857%" class="tl-minor">14:00</span><span style="left:57.143%">16:00</span><span style="left:71.429%" class="tl-minor">18:00</span>
+                <span style="left:85.714%">20:00</span><span style="left:100%;transform:translateX(-100%)">22:00</span>
+              </div>
+            </div>
+            <ul class="slot-list mt-2" id="slotList">
+              <li><span class="slot-time">08:00 &ndash; 13:00</span><span class="slot-tag blocked"><i class="bi bi-slash-circle me-1" aria-hidden="true"></i>Blocked</span><span class="text-muted-2">Faculty examination</span></li>
+              <li><span class="slot-time">14:00 &ndash; 17:00</span><span class="slot-tag booked"><i class="bi bi-check-circle me-1" aria-hidden="true"></i>Booked</span><span class="text-muted-2">Approved reservation</span></li>
+            </ul>
+            <p class="small text-muted-2 mb-0 mt-3"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+              Only approved bookings and blocked periods take a slot. Pending requests are not shown because they do not block the venue.</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- ===== Right: check availability ===== -->
+      <div class="col-lg-5">
+        <section class="vrs-card sticky-lg" aria-labelledby="checkTitle">
+          <div class="vrs-card-head d-flex align-items-center gap-2"><i class="bi bi-calendar2-check text-primary" aria-hidden="true"></i><h2 id="checkTitle" class="section-title">Check availability</h2></div>
+          <div class="p-3 p-md-4">
+            <!-- JSP: GET /venues/check?venueId=1&date=&start=&end=&attendees= -->
+            <form id="checkForm" class="needs-validation" novalidate data-demo-submit="check" action="#" method="get">
+              <div class="row g-3">
+                <div class="col-12">
+                  <label for="date" class="form-label">Date<span class="req" aria-hidden="true">*</span></label>
+                  <input type="date" class="form-control" id="date" name="date" required value="2026-11-20" min="2026-11-15" data-min-date="2026-11-15">
+                  <div class="invalid-feedback">Choose today or a future date.</div>
+                </div>
+                <div class="col-6">
+                  <label for="start" class="form-label">Start time<span class="req" aria-hidden="true">*</span></label>
+                  <input type="time" class="form-control" id="start" name="start" required step="1800" value="15:00"
+                         data-state-value="available:17:00|invalid:18:00|initial:">
+                  <div class="invalid-feedback">Start time is required.</div>
+                </div>
+                <div class="col-6">
+                  <label for="end" class="form-label">End time<span class="req" aria-hidden="true">*</span></label>
+                  <input type="time" class="form-control" id="end" name="end" required step="1800" value="18:00"
+                         data-state-value="available:20:00|invalid:15:00|initial:" data-invalid-state="invalid">
+                  <div class="invalid-feedback">End time must be after the start time.</div>
+                </div>
+                <div class="col-12">
+                  <label for="attendees" class="form-label">Expected attendees<span class="req" aria-hidden="true">*</span></label>
+                  <input type="number" class="form-control" id="attendees" name="attendees" required min="1" max="200" value="120"
+                         aria-describedby="attHelp" data-state-value="invalid:250|initial:" data-invalid-state="invalid">
+                  <div class="invalid-feedback">Expected attendees must be between 1 and the venue capacity (200).</div>
+                  <div id="attHelp" class="form-text">Maximum 200 for this venue.</div>
+                </div>
+                <div class="col-12">
+                  <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search me-1" aria-hidden="true"></i>Check availability</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="mt-4" aria-live="polite">
+              <!-- Result: CONFLICT -->
+              <div id="resConflict" class="result-box conflict" data-show-state="default">
+                <div class="result-title"><i class="bi bi-x-octagon-fill" aria-hidden="true"></i>NOT AVAILABLE</div>
+                <p class="mb-2 mt-1" id="conflictText">Your time <strong>15:00&ndash;18:00</strong> on Fri, 20 Nov 2026 overlaps an
+                  <strong>approved booking (14:00&ndash;17:00)</strong>.</p>
+                <p class="small mb-2 fw-semibold">Free slots of the same length (3 h) on this date:</p>
+                <div class="d-flex flex-wrap gap-2 mb-3" id="suggestions">
+                  <button type="button" class="btn btn-sm btn-outline-success suggest-btn" data-s="17:00" data-e="20:00">17:00&ndash;20:00</button>
+                  <button type="button" class="btn btn-sm btn-outline-success suggest-btn" data-s="18:00" data-e="21:00">18:00&ndash;21:00</button>
+                  <button type="button" class="btn btn-sm btn-outline-success suggest-btn" data-s="19:00" data-e="22:00">19:00&ndash;22:00</button>
+                </div>
+                <button type="button" class="btn btn-danger btn-sm" id="tryAgain"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Try another time</button>
+              </div>
+
+              <!-- Result: AVAILABLE -->
+              <div id="resAvailable" class="result-box available d-none" data-show-state="available">
+                <div class="result-title"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>AVAILABLE</div>
+                <p class="mb-3 mt-1" id="availText">Lecture Hall A is free on <strong>Fri, 20 Nov 2026, 17:00&ndash;20:00</strong>
+                  for <strong>120</strong> attendees (capacity 200).</p>
+                <a href="reservation_form.html" class="btn btn-success w-100"><i class="bi bi-arrow-right-circle me-1" aria-hidden="true"></i>Continue to booking</a>
+                <p class="small text-muted-2 mb-0 mt-2">The slot is checked again when you submit and when an administrator approves.</p>
+              </div>
+
+              <!-- Before checking / invalid -->
+              <div id="resHint" class="text-center text-muted-2 small border rounded-3 p-3 d-none" data-show-state="initial invalid">
+                <i class="bi bi-hourglass d-block fs-4 mb-1" aria-hidden="true"></i>
+                Enter a date, time and number of attendees, then press <strong>Check availability</strong>.
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- JSP: include /WEB-INF/jspf/footer.jspf -->
+<footer class="vrs-footer">
+  <div class="container d-flex flex-wrap justify-content-between gap-2">
+    <span>&copy; 2026 Venue Reservation System (VRS) &middot; CSC584 group project mockup</span>
+    <span><i class="bi bi-person-badge me-1" aria-hidden="true"></i>All names and emails shown are dummy data.</span>
+  </div>
+</footer>
+<!-- /JSP include -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="assets/app.js"></script>
+<script>
+  /* Mockup only: same overlap rule the server will use (start < other.end AND end > other.start),
+     applied to the seeded DK-A01 schedule. */
+  (function () {
+    const SCHEDULE = {
+      "2026-11-20": [{ s: "08:00", e: "13:00", kind: "blocked", note: "Faculty examination" },
+                     { s: "14:00", e: "17:00", kind: "booked", note: "Approved reservation" }],
+      "2026-11-25": [{ s: "14:00", e: "17:00", kind: "booked", note: "Approved reservation" }],
+    };
+    const OPEN = 8, CLOSE = 22, CAP = 200;
+    const f = document.getElementById("checkForm");
+    const $ = (id) => document.getElementById(id);
+    const mins = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+    const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+    const pct = (m) => ((m - OPEN * 60) / ((CLOSE - OPEN) * 60)) * 100;
+    const nice = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    const tag = { blocked: '<span class="slot-tag blocked"><i class="bi bi-slash-circle me-1"></i>Blocked</span>',
+                  booked: '<span class="slot-tag booked"><i class="bi bi-check-circle me-1"></i>Booked</span>' };
+
+    function drawSchedule(date, req, conflict) {
+      const items = SCHEDULE[date] || [];
+      $("schedDate").textContent = nice(date);
+      $("tlTrack").innerHTML = items.map((x) =>
+        `<div class="tl-block ${x.kind}" style="left:${pct(mins(x.s))}%;width:${pct(mins(x.e)) - pct(mins(x.s))}%">${x.kind === "blocked" ? "Blocked" : "Booked"}</div>`).join("") +
+        (req ? `<div class="tl-block request${conflict ? " conflict" : ""}" style="left:${pct(req[0])}%;width:${pct(req[1]) - pct(req[0])}%">Your time</div>` : "");
+      $("slotList").innerHTML = items.length
+        ? items.map((x) => `<li><span class="slot-time">${x.s} &ndash; ${x.e}</span>${tag[x.kind]}<span class="text-muted-2">${x.note}</span></li>`).join("")
+        : '<li class="text-success"><i class="bi bi-check-circle me-2"></i>No bookings or blocked periods on this date.</li>';
+    }
+
+    function show(id) { ["resConflict", "resAvailable", "resHint"].forEach((r) => $(r).classList.toggle("d-none", r !== id)); }
+
+    // live rule: end must be after start
+    const checkOrder = () => f.end.setCustomValidity(f.start.value && f.end.value && f.end.value <= f.start.value ? "order" : "");
+    f.start.addEventListener("input", checkOrder);
+    f.end.addEventListener("input", checkOrder);
+    f.addEventListener("submit", checkOrder, true);
+
+    VRS.handlers.check = function () {
+      const s = mins(f.start.value), e = mins(f.end.value), date = f.date.value, pax = f.attendees.value;
+      const clash = (SCHEDULE[date] || []).find((x) => s < mins(x.e) && e > mins(x.s));
+      drawSchedule(date, [s, e], !!clash);
+      if (clash) {
+        const len = e - s, busy = (SCHEDULE[date] || []).map((x) => [mins(x.s), mins(x.e)]);
+        const free = [];
+        for (let t = OPEN * 60; t + len <= CLOSE * 60 && free.length < 3; t += 60) {
+          if (!busy.some(([a, b]) => t < b && t + len > a)) free.push([t, t + len]);
+        }
+        $("conflictText").innerHTML = `Your time <strong>${hhmm(s)}&ndash;${hhmm(e)}</strong> on ${nice(date)} overlaps ` +
+          (clash.kind === "booked" ? `an <strong>approved booking (${clash.s}&ndash;${clash.e})</strong>.`
+                                   : `a <strong>blocked period (${clash.s}&ndash;${clash.e}, ${clash.note})</strong>.`);
+        $("suggestions").innerHTML = free.length ? free.map(([a, b]) =>
+          `<button type="button" class="btn btn-sm btn-outline-success suggest-btn" data-s="${hhmm(a)}" data-e="${hhmm(b)}">${hhmm(a)}&ndash;${hhmm(b)}</button>`).join("")
+          : '<span class="small text-muted-2">No free slot of this length. Try another date.</span>';
+        show("resConflict");
+      } else {
+        $("availText").innerHTML = `Lecture Hall A is free on <strong>${nice(date)}, ${hhmm(s)}&ndash;${hhmm(e)}</strong> for <strong>${pax}</strong> attendees (capacity ${CAP}).`;
+        show("resAvailable");
+      }
+    };
+
+    document.addEventListener("click", (ev) => {
+      const b = ev.target.closest(".suggest-btn");
+      if (!b) return;
+      f.start.value = b.dataset.s; f.end.value = b.dataset.e;
+      f.requestSubmit();
+    });
+    $("tryAgain").addEventListener("click", () => {
+      f.start.value = ""; f.end.value = ""; f.classList.remove("was-validated");
+      drawSchedule(f.date.value, null, false); show("resHint"); f.start.focus();
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // draw the request bar for the state the page opened in
+      if (VRS.state === "available") drawSchedule("2026-11-20", [mins("17:00"), mins("20:00")], false);
+      if (VRS.state === "initial" || VRS.state === "invalid") drawSchedule("2026-11-20", null, false);
+    });
+  })();
+</script>
+</body>
+</html>

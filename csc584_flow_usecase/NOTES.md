@@ -1,0 +1,153 @@
+# VRS flowcharts and use case model: notes
+
+| File | What it is |
+|---|---|
+| `png/flow_1_auth.png` | Flow 1: login, session, role-based routing, 403, logout |
+| `png/flow_2_applicant.png` | Flow 2: applicant search → availability → submit → My Reservations → cancel |
+| `png/flow_3_admin.png` | Flow 3: administrator, one swimlane per module (requests, venues, blocked periods, report) |
+| `png/use_case.png` | Use case diagram (2 actors, 16 use cases) |
+| `svg/*.svg` | Same diagrams as editable vector files (open in a browser, Inkscape, or import into draw.io) |
+| `src/build_diagrams.py` | Generates the SVGs (Python 3, standard library only) |
+| `src/export_png.sh` | Runs the generator, then exports 2x PNGs with headless Google Chrome |
+
+To change a diagram: edit the node/edge lists in `src/build_diagrams.py`, then run `./src/export_png.sh` in this folder.
+
+**Shapes used (standard flowchart notation):** terminator (Start/End), process (rectangle), input/output (parallelogram,
+used for screens and forms), decision (diamond, every exit labelled Yes/No or with the option name), on-page connector
+(circle with a letter). Red rectangles are error or feedback paths. Each shape has a step number (for example `2.13`)
+so the UI notes and the proposal text can point to an exact step.
+
+Data used in the examples comes from `../csc584_database/seed.sql`. Reference "today" is 15 Nov 2026.
+
+---
+
+## Flow 1: Login, session and role-based routing
+
+| Step | Description |
+|---|---|
+| 1.1–1.2 | User opens VRS. If a valid session already exists, jump to role routing (connector **B**). |
+| 1.3–1.4 | Single Login page for both roles: email and password. |
+| 1.5–1.6 | Client-side check (HTML5 `required`/`type=email` + JS regex). Failure shows inline errors without sending the form. |
+| 1.7–1.9 | `POST /login`: CSRF token and server-side validation. Invalid input re-displays the form with field errors. |
+| 1.10–1.11 | Email not found or BCrypt hash does not match → generic alert **"Invalid email or password"** (does not reveal which one was wrong). |
+| 1.12–1.13 | `account_status = 'Inactive'` → alert "Account inactive. Contact the administrator." Example: Siti Mariam (user 7). |
+| 1.14 | New session ID (prevents session fixation), store user and role, 15-minute idle timeout. |
+| 1.15–1.17 | Route by role: Applicant → Venues page; Administrator → Admin Dashboard. |
+| 1.18–1.20 | Every protected request passes the AuthFilter. Expired session → back to Login with "Session expired" (connector **A**). |
+| 1.21–1.22 | Wrong role for the URL (e.g. applicant opens `/admin/*`) → 403 "Access denied" page. |
+| 1.23 | Request handled by Servlet → Service → DAO. |
+| 1.24–1.26 | Log out invalidates the session and clears the cookie, then shows "You have logged out". |
+
+## Flow 2: Applicant
+
+**Part 1: search and check availability**
+
+| Step | Description |
+|---|---|
+| 2.1–2.2 | Applicant home is the Venues page: keyword, minimum capacity, date filters. |
+| 2.3–2.4 | Invalid filters (capacity < 1, past date) → inline errors; back to the form. |
+| 2.5–2.7 | Only **active** venues are queried (OC-01 never appears). No results → empty state with "Clear filters" (connector **A**). |
+| 2.8–2.9 | Venue cards → "View details" loads the venue and the schedule for the chosen date: approved bookings and blocked periods. |
+| 2.10–2.12 | Availability form: date, start, end, expected attendees. Rules: start in the future, end after start, attendees ≤ capacity. |
+| 2.13–2.14 | Overlap with an **Approved** booking or a blocked period → CONFLICT result showing the clashing slot and "Try another time" (connector **B**). Example: DK-A01, 20 Nov 15:00–18:00 clashes with #10 (14:00–17:00). Pending requests do not block. |
+| 2.15 | AVAILABLE → "Continue to booking" (connector **C** to Part 2). |
+
+**Part 2: submit, track and cancel**
+
+| Step | Description |
+|---|---|
+| 2.16–2.19 | Reservation form (activity name, purpose) → Review → Submit opens a confirm modal; Cancel closes it and returns to editing. |
+| 2.20–2.22 | Server re-validates everything and re-runs the overlap check (another request may have been approved meanwhile). Failure → form shown again with a server error alert (connector **D**). |
+| 2.23–2.25 | INSERT with `status = 'Pending'` inside a transaction. Database error → ROLLBACK and a friendly "Please try again" alert. |
+| 2.26–2.27 | Redirect to My Reservations with a success toast. List has status filter pills and search. |
+| 2.28–2.30 | Cancel is allowed only for the applicant's **own, upcoming, Pending or Approved** reservation. Otherwise the button is disabled and the server also refuses (connector **E**). Example: Aina can cancel #1, #2, #5 only. |
+| 2.31–2.33 | Cancel modal requires a reason; empty reason keeps the modal open with "Reason is required". |
+| 2.34–2.37 | UPDATE to Cancelled with `cancel_reason` and `cancelled_at` in a transaction; ROLLBACK on error; success toast and refreshed list. |
+
+## Flow 3: Administrator
+
+| Step | Description |
+|---|---|
+| 3.1–3.3 | Admin Dashboard (KPI cards: Pending 4, Approved this month 4, Active venues 5, Upcoming blocked periods 3; latest pending requests; upcoming blocked periods), then choose a module. Every lane returns through connector **D**. Logout follows Flow 1 (1.24–1.26). |
+
+**(a) Requests**
+
+| Step | Description |
+|---|---|
+| 3a.1–3a.2 | Pending list → detail panel with applicant, venue, time, attendees vs capacity, purpose and an **automatic conflict check**. Example: #7 Robotics Workshop overlaps Approved #1. |
+| 3a.3 | Admin chooses Approve or Reject. |
+| 3a.4–3a.8 | Approve confirm modal → transaction: `SELECT ... FOR UPDATE` on the venue row, re-check overlap. Conflict → ROLLBACK, alert, request stays Pending. Otherwise status Approved + INSERT into `reservation_approvals` + COMMIT. |
+| 3a.9–3a.11 | Reject modal: remarks are required (loop until entered). Status Rejected + approval row with remarks + COMMIT. |
+| 3a.12 | Success toast; the applicant sees the new status and remarks in My Reservations. |
+
+**(b) Venues**
+
+| Step | Description |
+|---|---|
+| 3b.1–3b.2 | Venues tab with Active/Inactive badges; choose Add/Edit or Deactivate. |
+| 3b.3–3b.5 | Add/Edit modal (Edit is pre-filled). Required fields; capacity must be > 0; inline errors keep the modal open. |
+| 3b.6–3b.7 | `venue_code` must be unique → "Venue code already exists" (e.g. entering `BS-201`). |
+| 3b.8 | INSERT or UPDATE with PreparedStatement. |
+| 3b.9–3b.11 | Deactivate confirm modal (Bootstrap modal, not `confirm()`); No returns to the table; Yes sets `is_active = 0` (soft delete). |
+| 3b.12 | Success toast and refreshed table. |
+
+**(c) Blocked periods**
+
+| Step | Description |
+|---|---|
+| 3c.1–3c.2 | Blocked periods tab; choose Add/Edit or Delete. |
+| 3c.3–3c.5 | Modal: venue, start, end, reason. End must be after start; reason required. |
+| 3c.6–3c.7 | Must not overlap an **Approved** reservation → error naming the booking, nothing saved. Example: DK-A01, 25 Nov 13:00–15:00 overlaps #1. |
+| 3c.8 | INSERT or UPDATE. |
+| 3c.9–3c.11 | Delete confirm modal; No returns to the table; Yes deletes the row (blocked periods are the only hard delete). |
+| 3c.12 | Success toast and refreshed table. |
+
+**(d) Report**
+
+| Step | Description |
+|---|---|
+| 3d.1–3d.3 | Filters: venue, status, date range, keyword. "From" must not be after "To". |
+| 3d.4–3d.5 | Query with PreparedStatement, ORDER BY the chosen column, `OFFSET n ROWS FETCH NEXT 10 ROWS ONLY` (Oracle). Summary chips (total 12, approved 4, booked hours 10) + sortable, paginated table. |
+| 3d.6 | Sort, page or search again → re-query. |
+| 3d.7 | Print view using print CSS; the browser's "Save as PDF" gives a PDF (no server-side PDF/CSV export). |
+
+---
+
+## Use case model
+
+**Actors:** Applicant (student or staff), Administrator.
+
+| Use case | Actor | Relationship | Flow steps |
+|---|---|---|---|
+| Log in | Both | | 1.3–1.17 |
+| Log out | Both | | 1.24–1.26 |
+| Browse / search active venues | Applicant | | 2.2–2.8 |
+| View venue details & schedule | Applicant | | 2.9 |
+| Check availability | Applicant | «include» Detect conflicts | 2.10–2.15 |
+| Submit reservation | Applicant | «include» Check availability, «include» Detect conflicts | 2.16–2.26 |
+| View my reservations | Applicant | | 2.27 |
+| Cancel reservation | Applicant | «extend» View my reservations | 2.28–2.37 |
+| View dashboard | Administrator | | 3.2 |
+| Review pending requests | Administrator | | 3a.1–3a.2 |
+| Approve request | Administrator | «extend» Review pending requests, «include» Detect conflicts | 3a.4–3a.8 |
+| Reject request | Administrator | «extend» Review pending requests | 3a.9–3a.11 |
+| Manage venues (add, edit, deactivate) | Administrator | | 3b.1–3b.12 |
+| Manage blocked periods | Administrator | «include» Detect conflicts | 3c.1–3c.12 |
+| View / print report | Administrator | | 3d.1–3d.7 |
+| Detect conflicts (overlap rule) | (included) | | 2.13, 2.20, 3a.2, 3a.5, 3c.6 |
+
+Every use case appears in at least one flowchart, and every flowchart path belongs to a use case.
+
+## Planned screens per flow (for the UI mockup stage)
+
+| Screen | Flow steps |
+|---|---|
+| login.html | 1.3–1.13, 1.20, 1.26 |
+| venues.html | 2.2–2.8 |
+| venue_detail.html | 2.9–2.15 |
+| reservation_form.html | 2.16–2.25 |
+| my_reservations.html | 2.26–2.37 |
+| admin_dashboard.html | 3.2–3.3 |
+| admin_requests.html | 3a.1–3a.12 |
+| admin_venues.html | 3b.1–3b.12, 3c.1–3c.12 |
+| admin_reports.html | 3d.1–3d.7 |

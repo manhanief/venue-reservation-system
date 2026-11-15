@@ -1,0 +1,15 @@
+# Other projects that live in this folder (not part of VRS)
+/kodmy/
+/weddingCard/
+
+# macOS
+.DS_Store
+
+# Build output and the local Tomcat used by vrs-app/run-local.sh
+vrs-app/target/
+vrs-app/.tomcat/
+*.class
+
+# Editors
+.idea/
+*.iml

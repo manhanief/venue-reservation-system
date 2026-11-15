@@ -1,0 +1,166 @@
+<!doctype html>
+<!-- VRS mockup 5.1 | Login (Flow 1: steps 1.3-1.13, 1.20, 1.26) | future view: /WEB-INF/views/login.jsp -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in | Venue Reservation System</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body data-states="default=Default (blank form)|client=Inline validation errors|invalid=Invalid email or password|inactive=Inactive account|expired=Session expired|loggedout=Logged out">
+
+<!-- JSP: include /WEB-INF/jspf/navbar_public.jspf -->
+<nav class="navbar navbar-dark vrs-navbar">
+  <div class="container">
+    <a class="navbar-brand text-white" href="login.html">
+      <span class="brand-mark"><i class="bi bi-building-check" aria-hidden="true"></i></span>
+      <span class="brand-name">VRS<span class="brand-sub">Venue Reservation System</span></span>
+    </a>
+    <span class="navbar-text text-white-50 small d-none d-sm-inline">
+      <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Secure sign-in for applicants and administrators
+    </span>
+  </div>
+</nav>
+<!-- /JSP include -->
+
+<main class="d-flex align-items-center py-4 py-md-5">
+  <div class="container auth-wrap">
+    <div class="vrs-card auth-card">
+      <div class="row g-0">
+
+        <!-- Left: what the system does (hidden on phones) -->
+        <div class="col-lg-5 auth-side d-none d-lg-block">
+          <p class="small-caps text-white-50 mb-2">Campus venue booking</p>
+          <h2>Book lecture halls, seminar rooms and labs in one place.</h2>
+          <div class="feature">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <div><strong>Find a venue</strong><p>Search active venues by keyword, capacity and date.</p></div>
+          </div>
+          <div class="feature">
+            <i class="bi bi-calendar2-check" aria-hidden="true"></i>
+            <div><strong>Check availability first</strong><p>See approved bookings and blocked periods before you request.</p></div>
+          </div>
+          <div class="feature">
+            <i class="bi bi-bell" aria-hidden="true"></i>
+            <div><strong>Track every request</strong><p>Follow Pending, Approved, Rejected and Cancelled status with admin remarks.</p></div>
+          </div>
+        </div>
+
+        <!-- Right: login form -->
+        <div class="col-lg-7 auth-form">
+          <h1 class="h3 fw-bold mb-1">Log in</h1>
+          <p class="text-muted-2 mb-4">One login for applicants and administrators. The system opens the right home page for your role.</p>
+
+          <!-- Server-side messages. JSP: <c:if test="${not empty error}"> ... </c:if> -->
+          <div id="alertInvalid" class="alert alert-danger d-flex gap-2 align-items-start d-none" role="alert" data-show-state="invalid">
+            <i class="bi bi-exclamation-octagon-fill mt-1" aria-hidden="true"></i>
+            <div><strong>Invalid email or password.</strong> Please check your details and try again.</div>
+          </div>
+          <div id="alertInactive" class="alert alert-warning d-flex gap-2 align-items-start d-none" role="alert" data-show-state="inactive">
+            <i class="bi bi-person-lock mt-1" aria-hidden="true"></i>
+            <div><strong>This account is inactive.</strong> Inactive accounts cannot log in. Please contact the VRS administrator.</div>
+          </div>
+          <div class="alert alert-info d-flex gap-2 align-items-start d-none" role="status" data-show-state="expired">
+            <i class="bi bi-clock-history mt-1" aria-hidden="true"></i>
+            <div><strong>Your session has expired</strong> after 15 minutes of inactivity. Please log in again.</div>
+          </div>
+          <div class="alert alert-success d-flex gap-2 align-items-start d-none" role="status" data-show-state="loggedout">
+            <i class="bi bi-check-circle-fill mt-1" aria-hidden="true"></i>
+            <div>You have logged out successfully.</div>
+          </div>
+
+          <!-- JSP: action="${pageContext.request.contextPath}/login" method="post" + hidden csrfToken -->
+          <form class="needs-validation" novalidate data-demo-submit="login" action="#" method="post" autocomplete="on">
+            <input type="hidden" name="csrfToken" value="mockup-token">
+
+            <div class="mb-3">
+              <label for="email" class="form-label">Email address<span class="req" aria-hidden="true">*</span></label>
+              <div class="input-group has-validation">
+                <span class="input-group-text"><i class="bi bi-envelope" aria-hidden="true"></i></span>
+                <input type="email" class="form-control" id="email" name="email" required maxlength="120"
+                       pattern="^[^\s@]+@[^\s@]+\.[^\s@]{2,}$" autocomplete="username"
+                       placeholder="name@student.example.edu.my" aria-describedby="emailFeedback"
+                       data-invalid-state="client"
+                       data-state-value="client:aina@student|invalid:aina@student.example.edu.my|inactive:siti@student.example.edu.my">
+                <div id="emailFeedback" class="invalid-feedback">Enter a valid email address, e.g. name@student.example.edu.my.</div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between">
+                <label for="password" class="form-label">Password<span class="req" aria-hidden="true">*</span></label>
+              </div>
+              <div class="input-group has-validation">
+                <span class="input-group-text"><i class="bi bi-lock" aria-hidden="true"></i></span>
+                <input type="password" class="form-control" id="password" name="password" required maxlength="72"
+                       autocomplete="current-password" aria-describedby="passwordFeedback" data-invalid-state="client">
+                <button class="btn btn-outline-secondary" type="button" data-toggle-password="password" aria-label="Show password">
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                </button>
+                <div id="passwordFeedback" class="invalid-feedback">Password is required.</div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+              <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Log in
+            </button>
+          </form>
+
+          <div class="d-flex gap-2 mt-4 p-3 rounded-3 bg-light border small text-muted-2">
+            <i class="bi bi-info-circle text-primary" aria-hidden="true"></i>
+            <div>
+              <strong class="text-body">Inactive accounts cannot log in.</strong>
+              If your account has been deactivated, contact the VRS administrator.
+              For your security, you are logged out after 15 minutes of inactivity.
+            </div>
+          </div>
+
+          <div class="mockup-only mt-3">
+            <i class="bi bi-cone-striped me-1" aria-hidden="true"></i>Mockup demo: log in as
+            <code>aina@student.example.edu.my</code> (applicant), <code>huda.admin@staff.example.edu.my</code> (admin) or
+            <code>siti@student.example.edu.my</code> (inactive). Password for all: <code>Password123!</code>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- JSP: include /WEB-INF/jspf/footer.jspf -->
+<footer class="vrs-footer">
+  <div class="container d-flex flex-wrap justify-content-between gap-2">
+    <span>&copy; 2026 Venue Reservation System (VRS) &middot; CSC584 group project mockup</span>
+    <span><i class="bi bi-person-badge me-1" aria-hidden="true"></i>All names and emails shown are dummy data.</span>
+  </div>
+</footer>
+<!-- /JSP include -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="assets/app.js"></script>
+<script>
+  /* Mockup only: imitates the server's answer (Flow 1, steps 1.10-1.17) using the seed accounts. */
+  VRS.handlers.login = function (form) {
+    const email = form.email.value.trim().toLowerCase();
+    const applicants = ["aina@student.example.edu.my", "daniel@student.example.edu.my",
+                        "priya@student.example.edu.my", "hafiz@staff.example.edu.my"];
+    const admins = ["huda.admin@staff.example.edu.my", "farid.admin@staff.example.edu.my"];
+    const show = (id) => {
+      document.querySelectorAll(".auth-form .alert").forEach((a) => a.classList.add("d-none"));
+      if (id) document.getElementById(id).classList.remove("d-none");
+    };
+    const known = applicants.includes(email) || admins.includes(email) || email === "siti@student.example.edu.my";
+    if (!known || form.password.value !== "Password123!") {
+      show("alertInvalid");
+      form.password.value = "";
+      form.classList.remove("was-validated");
+      form.password.focus();
+      return;
+    }
+    if (email === "siti@student.example.edu.my") { show("alertInactive"); return; }
+    window.location.href = admins.includes(email) ? "admin_dashboard.html" : "venues.html";
+  };
+</script>
+</body>
+</html>
