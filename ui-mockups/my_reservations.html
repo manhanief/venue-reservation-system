@@ -5,6 +5,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Reservations | Venue Reservation System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="assets/app.css">
@@ -12,9 +15,9 @@
 <body data-states="default=All reservations|submitted=After submit (new Pending + toast)|cancel=Cancel modal|cancelerror=Cancel modal: reason required|cancelled=After cancel (success toast)">
 
 <!-- JSP: include /WEB-INF/jspf/navbar_applicant.jspf (active = myReservations) -->
-<nav class="navbar navbar-expand-lg navbar-dark vrs-navbar">
+<nav class="navbar navbar-expand-lg navbar-light vrs-navbar">
   <div class="container">
-    <a class="navbar-brand text-white" href="venues.html">
+    <a class="navbar-brand" href="venues.html">
       <span class="brand-mark"><i class="bi bi-building-check" aria-hidden="true"></i></span>
       <span class="brand-name">VRS<span class="brand-sub">Venue Reservation System</span></span>
     </a>
@@ -30,9 +33,9 @@
       <div class="user-area d-flex align-items-center justify-content-between gap-3">
         <div class="user-chip">
           <span class="user-avatar" aria-hidden="true">AS</span>
-          <span>Aina Sofea (dummy) <span class="role-pill ms-1">Applicant</span></span>
+          <span class="user-name">Aina Sofea (dummy) <span class="role-pill">Applicant</span></span>
         </div>
-        <a class="btn btn-sm btn-outline-light" href="login.html?state=loggedout"><i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Logout</a>
+        <a class="btn btn-sm btn-outline-secondary" href="login.html?state=loggedout"><i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Log out</a>
       </div>
     </div>
   </div>
@@ -62,10 +65,10 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
       <ul class="nav status-pills gap-2" id="statusPills" role="tablist" aria-label="Filter by status">
         <li class="nav-item"><button class="nav-link active" type="button" data-filter="all">All <span class="count" data-count="all">6</span></button></li>
-        <li class="nav-item"><button class="nav-link" type="button" data-filter="Pending"><span class="status-dot" style="background:var(--vrs-pending-bg)"></span>Pending <span class="count" data-count="Pending">2</span></button></li>
-        <li class="nav-item"><button class="nav-link" type="button" data-filter="Approved"><span class="status-dot" style="background:var(--vrs-approved-bg)"></span>Approved <span class="count" data-count="Approved">2</span></button></li>
-        <li class="nav-item"><button class="nav-link" type="button" data-filter="Rejected"><span class="status-dot" style="background:var(--vrs-rejected-bg)"></span>Rejected <span class="count" data-count="Rejected">1</span></button></li>
-        <li class="nav-item"><button class="nav-link" type="button" data-filter="Cancelled"><span class="status-dot" style="background:var(--vrs-cancelled-bg)"></span>Cancelled <span class="count" data-count="Cancelled">1</span></button></li>
+        <li class="nav-item"><button class="nav-link" type="button" data-filter="Pending"><span class="status-dot" style="background:var(--vrs-pending-dot)"></span>Pending <span class="count" data-count="Pending">2</span></button></li>
+        <li class="nav-item"><button class="nav-link" type="button" data-filter="Approved"><span class="status-dot" style="background:var(--vrs-approved-dot)"></span>Approved <span class="count" data-count="Approved">2</span></button></li>
+        <li class="nav-item"><button class="nav-link" type="button" data-filter="Rejected"><span class="status-dot" style="background:var(--vrs-rejected-dot)"></span>Rejected <span class="count" data-count="Rejected">1</span></button></li>
+        <li class="nav-item"><button class="nav-link" type="button" data-filter="Cancelled"><span class="status-dot" style="background:var(--vrs-cancelled-dot)"></span>Cancelled <span class="count" data-count="Cancelled">1</span></button></li>
       </ul>
       <div class="input-group" style="max-width: 320px;">
         <span class="input-group-text bg-white"><i class="bi bi-search" aria-hidden="true"></i></span>
@@ -75,7 +78,7 @@
 
     <section class="vrs-card" aria-label="My reservations">
       <div class="table-responsive">
-        <table class="table vrs-table table-hover align-middle" id="resTable">
+        <table class="table vrs-table table-stack table-hover align-middle" id="resTable">
           <thead>
             <tr>
               <th scope="col" class="sortable">ID<i class="bi bi-arrow-down-up sort-icon" aria-hidden="true"></i></th>
@@ -91,74 +94,74 @@
           <!-- JSP: <c:forEach items="${reservations}" var="r"> ; Cancel enabled only when own AND start_at > now AND status in (Pending, Approved) -->
           <tbody>
             <tr class="row-new d-none" data-status="Pending" data-id="13" data-show-state="submitted">
-              <td data-sort-value="13"><span class="fw-semibold">#13</span> <span class="badge text-bg-primary ms-1">New</span></td>
-              <td class="fw-semibold">Programming Club Annual General Meeting</td>
-              <td><span class="venue-code">DK-A01</span><div class="small text-muted-2">Lecture Hall A</div></td>
-              <td class="when" data-sort-value="2026-11-20 17:00">Fri, 20 Nov 2026<div class="small text-muted-2">17:00 &ndash; 20:00</div></td>
-              <td class="text-end" data-sort-value="120">120</td>
-              <td><span class="status-badge status-pending"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Pending</span></td>
-              <td class="remarks">Waiting for administrator review.</td>
-              <td class="text-end"><button class="btn btn-sm btn-outline-danger js-cancel" data-bs-toggle="modal" data-bs-target="#cancelModal"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel</button></td>
+              <td data-label="ID" data-sort-value="13"><span class="fw-semibold">#13</span> <span class="badge text-bg-primary ms-1">New</span></td>
+              <td data-label="Activity" class="fw-semibold">Programming Club Annual General Meeting</td>
+              <td data-label="Venue"><span class="venue-code">DK-A01</span><div class="small text-muted-2">Lecture Hall A</div></td>
+              <td data-label="Date &amp; time" class="when" data-sort-value="2026-11-20 17:00">Fri, 20 Nov 2026<div class="small text-muted-2">17:00 &ndash; 20:00</div></td>
+              <td data-label="Attendees" class="text-end" data-sort-value="120">120</td>
+              <td data-label="Status"><span class="status-badge status-pending"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Pending</span></td>
+              <td data-label="Admin remarks" class="remarks">Waiting for administrator review.</td>
+              <td data-label="Action" class="text-end"><button class="btn btn-sm btn-outline-danger js-cancel" data-bs-toggle="modal" data-bs-target="#cancelModal"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel</button></td>
             </tr>
             <tr data-status="Pending" data-id="5">
-              <td data-sort-value="5" class="fw-semibold">#5</td>
-              <td class="fw-semibold">Hackathon Briefing</td>
-              <td><span class="venue-code">LAB-C3</span><div class="small text-muted-2">Computer Lab 3</div></td>
-              <td class="when" data-sort-value="2026-12-10 09:00">Thu, 10 Dec 2026<div class="small text-muted-2">09:00 &ndash; 12:00</div></td>
-              <td class="text-end" data-sort-value="30">30</td>
-              <td><span class="status-badge status-pending"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Pending</span></td>
-              <td class="remarks">Waiting for administrator review.</td>
-              <td class="text-end"><button class="btn btn-sm btn-outline-danger js-cancel" data-bs-toggle="modal" data-bs-target="#cancelModal"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel</button></td>
+              <td data-label="ID" data-sort-value="5" class="fw-semibold">#5</td>
+              <td data-label="Activity" class="fw-semibold">Hackathon Briefing</td>
+              <td data-label="Venue"><span class="venue-code">LAB-C3</span><div class="small text-muted-2">Computer Lab 3</div></td>
+              <td data-label="Date &amp; time" class="when" data-sort-value="2026-12-10 09:00">Thu, 10 Dec 2026<div class="small text-muted-2">09:00 &ndash; 12:00</div></td>
+              <td data-label="Attendees" class="text-end" data-sort-value="30">30</td>
+              <td data-label="Status"><span class="status-badge status-pending"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Pending</span></td>
+              <td data-label="Admin remarks" class="remarks">Waiting for administrator review.</td>
+              <td data-label="Action" class="text-end"><button class="btn btn-sm btn-outline-danger js-cancel" data-bs-toggle="modal" data-bs-target="#cancelModal"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel</button></td>
             </tr>
             <tr data-status="Rejected" data-id="3">
-              <td data-sort-value="3" class="fw-semibold">#3</td>
-              <td class="fw-semibold">Cultural Night Rehearsal</td>
-              <td><span class="venue-code">MPH-01</span><div class="small text-muted-2">Multipurpose Hall</div></td>
-              <td class="when" data-sort-value="2026-12-05 19:00">Sat, 5 Dec 2026<div class="small text-muted-2">19:00 &ndash; 22:00</div></td>
-              <td class="text-end" data-sort-value="300">300</td>
-              <td><span class="status-badge status-rejected"><i class="bi bi-x-circle" aria-hidden="true"></i>Rejected</span></td>
-              <td class="remarks"><i class="bi bi-chat-left-quote me-1" aria-hidden="true"></i>Hall is reserved for convocation rehearsal on 5-6 Dec. Please choose another date.</td>
-              <td class="text-end"><button class="btn btn-sm btn-outline-secondary" disabled aria-describedby="why3"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel</button><span id="why3" class="muted-reason">Rejected</span></td>
+              <td data-label="ID" data-sort-value="3" class="fw-semibold">#3</td>
+              <td data-label="Activity" class="fw-semibold">Cultural Night Rehearsal</td>
+              <td data-label="Venue"><span class="venue-code">MPH-01</span><div class="small text-muted-2">Multipurpose Hall</div></td>
+              <td data-label="Date &amp; time" class="when" data-sort-value="2026-12-05 19:00">Sat, 5 Dec 2026<div class="small text-muted-2">19:00 &ndash; 22:00</div></td>
+              <td data-label="Attendees" class="text-end" data-sort-value="300">300</td>
+              <td data-label="Status"><span class="status-badge status-rejected"><i class="bi bi-x-circle" aria-hidden="true"></i>Rejected</span></td>
+              <td data-label="Admin remarks" class="remarks"><i class="bi bi-chat-left-quote me-1" aria-hidden="true"></i>Hall is reserved for convocation rehearsal on 5-6 Dec. Please choose another date.</td>
+              <td data-label="Action" class="text-end"><button class="btn btn-sm btn-outline-secondary" disabled aria-describedby="why3"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel</button><span id="why3" class="muted-reason">Rejected</span></td>
             </tr>
             <tr data-status="Approved" data-id="1">
-              <td data-sort-value="1" class="fw-semibold">#1</td>
-              <td class="fw-semibold">Programming Club Talk: Introduction to Java</td>
-              <td><span class="venue-code">DK-A01</span><div class="small text-muted-2">Lecture Hall A</div></td>
-              <td class="when" data-sort-value="2026-11-25 14:00">Wed, 25 Nov 2026<div class="small text-muted-2">14:00 &ndash; 17:00</div></td>
-              <td class="text-end" data-sort-value="120">120</td>
-              <td><span class="status-badge status-approved"><i class="bi bi-check-circle" aria-hidden="true"></i>Approved</span></td>
-              <td class="remarks"><i class="bi bi-chat-left-quote me-1" aria-hidden="true"></i>Approved. Please return the hall keys to the security counter by 5:30 pm.</td>
-              <td class="text-end"><button class="btn btn-sm btn-outline-danger js-cancel" data-bs-toggle="modal" data-bs-target="#cancelModal"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel</button></td>
+              <td data-label="ID" data-sort-value="1" class="fw-semibold">#1</td>
+              <td data-label="Activity" class="fw-semibold">Programming Club Talk: Introduction to Java</td>
+              <td data-label="Venue"><span class="venue-code">DK-A01</span><div class="small text-muted-2">Lecture Hall A</div></td>
+              <td data-label="Date &amp; time" class="when" data-sort-value="2026-11-25 14:00">Wed, 25 Nov 2026<div class="small text-muted-2">14:00 &ndash; 17:00</div></td>
+              <td data-label="Attendees" class="text-end" data-sort-value="120">120</td>
+              <td data-label="Status"><span class="status-badge status-approved"><i class="bi bi-check-circle" aria-hidden="true"></i>Approved</span></td>
+              <td data-label="Admin remarks" class="remarks"><i class="bi bi-chat-left-quote me-1" aria-hidden="true"></i>Approved. Please return the hall keys to the security counter by 5:30 pm.</td>
+              <td data-label="Action" class="text-end"><button class="btn btn-sm btn-outline-danger js-cancel" data-bs-toggle="modal" data-bs-target="#cancelModal"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel</button></td>
             </tr>
             <tr data-status="Pending" data-id="2">
-              <td data-sort-value="2" class="fw-semibold">#2</td>
-              <td class="fw-semibold">Enterprise Programming Study Group</td>
-              <td><span class="venue-code">BS-201</span><div class="small text-muted-2">Seminar Room 2.01</div></td>
-              <td class="when" data-sort-value="2026-11-18 10:00">Wed, 18 Nov 2026<div class="small text-muted-2">10:00 &ndash; 12:00</div></td>
-              <td class="text-end" data-sort-value="25">25</td>
-              <td><span class="status-badge status-pending"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Pending</span></td>
-              <td class="remarks">Waiting for administrator review.</td>
-              <td class="text-end"><button class="btn btn-sm btn-outline-danger js-cancel" data-bs-toggle="modal" data-bs-target="#cancelModal"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel</button></td>
+              <td data-label="ID" data-sort-value="2" class="fw-semibold">#2</td>
+              <td data-label="Activity" class="fw-semibold">Enterprise Programming Study Group</td>
+              <td data-label="Venue"><span class="venue-code">BS-201</span><div class="small text-muted-2">Seminar Room 2.01</div></td>
+              <td data-label="Date &amp; time" class="when" data-sort-value="2026-11-18 10:00">Wed, 18 Nov 2026<div class="small text-muted-2">10:00 &ndash; 12:00</div></td>
+              <td data-label="Attendees" class="text-end" data-sort-value="25">25</td>
+              <td data-label="Status"><span class="status-badge status-pending"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Pending</span></td>
+              <td data-label="Admin remarks" class="remarks">Waiting for administrator review.</td>
+              <td data-label="Action" class="text-end"><button class="btn btn-sm btn-outline-danger js-cancel" data-bs-toggle="modal" data-bs-target="#cancelModal"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel</button></td>
             </tr>
             <tr data-status="Cancelled" data-id="4">
-              <td data-sort-value="4" class="fw-semibold">#4</td>
-              <td class="fw-semibold">Club Committee Meeting</td>
-              <td><span class="venue-code">MR-L1</span><div class="small text-muted-2">Main Meeting Room</div></td>
-              <td class="when" data-sort-value="2026-11-10 15:00">Tue, 10 Nov 2026<div class="small text-muted-2">15:00 &ndash; 16:30</div></td>
-              <td class="text-end" data-sort-value="12">12</td>
-              <td><span class="status-badge status-cancelled"><i class="bi bi-slash-circle" aria-hidden="true"></i>Cancelled</span></td>
-              <td class="remarks"><span class="fw-semibold text-body">Your reason:</span> Meeting moved online.</td>
-              <td class="text-end"><button class="btn btn-sm btn-outline-secondary" disabled aria-describedby="why4"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel</button><span id="why4" class="muted-reason">Already cancelled</span></td>
+              <td data-label="ID" data-sort-value="4" class="fw-semibold">#4</td>
+              <td data-label="Activity" class="fw-semibold">Club Committee Meeting</td>
+              <td data-label="Venue"><span class="venue-code">MR-L1</span><div class="small text-muted-2">Main Meeting Room</div></td>
+              <td data-label="Date &amp; time" class="when" data-sort-value="2026-11-10 15:00">Tue, 10 Nov 2026<div class="small text-muted-2">15:00 &ndash; 16:30</div></td>
+              <td data-label="Attendees" class="text-end" data-sort-value="12">12</td>
+              <td data-label="Status"><span class="status-badge status-cancelled"><i class="bi bi-slash-circle" aria-hidden="true"></i>Cancelled</span></td>
+              <td data-label="Admin remarks" class="remarks"><span class="fw-semibold text-body">Your reason:</span> Meeting moved online.</td>
+              <td data-label="Action" class="text-end"><button class="btn btn-sm btn-outline-secondary" disabled aria-describedby="why4"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel</button><span id="why4" class="muted-reason">Already cancelled</span></td>
             </tr>
             <tr data-status="Approved" data-id="6">
-              <td data-sort-value="6" class="fw-semibold">#6</td>
-              <td class="fw-semibold">Peer Tutoring Session</td>
-              <td><span class="venue-code">BS-201</span><div class="small text-muted-2">Seminar Room 2.01</div></td>
-              <td class="when" data-sort-value="2026-11-04 10:00">Wed, 4 Nov 2026<div class="small text-muted-2">10:00 &ndash; 12:00</div></td>
-              <td class="text-end" data-sort-value="20">20</td>
-              <td><span class="status-badge status-approved"><i class="bi bi-check-circle" aria-hidden="true"></i>Approved</span></td>
-              <td class="remarks text-muted-2">&mdash;</td>
-              <td class="text-end"><button class="btn btn-sm btn-outline-secondary" disabled aria-describedby="why6"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel</button><span id="why6" class="muted-reason">Already past</span></td>
+              <td data-label="ID" data-sort-value="6" class="fw-semibold">#6</td>
+              <td data-label="Activity" class="fw-semibold">Peer Tutoring Session</td>
+              <td data-label="Venue"><span class="venue-code">BS-201</span><div class="small text-muted-2">Seminar Room 2.01</div></td>
+              <td data-label="Date &amp; time" class="when" data-sort-value="2026-11-04 10:00">Wed, 4 Nov 2026<div class="small text-muted-2">10:00 &ndash; 12:00</div></td>
+              <td data-label="Attendees" class="text-end" data-sort-value="20">20</td>
+              <td data-label="Status"><span class="status-badge status-approved"><i class="bi bi-check-circle" aria-hidden="true"></i>Approved</span></td>
+              <td data-label="Admin remarks" class="remarks text-muted-2">&mdash;</td>
+              <td data-label="Action" class="text-end"><button class="btn btn-sm btn-outline-secondary" disabled aria-describedby="why6"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel</button><span id="why6" class="muted-reason">Already past</span></td>
             </tr>
             <tr id="noRows" class="d-none"><td colspan="8" class="text-center text-muted-2 py-4"><i class="bi bi-search me-1" aria-hidden="true"></i>No reservations match this filter.</td></tr>
           </tbody>

@@ -97,7 +97,7 @@
 
         <section class="vrs-card" aria-label="Report results">
           <div class="table-responsive">
-            <table class="table vrs-table table-hover" id="reportTable">
+            <table class="table vrs-table table-stack table-hover" id="reportTable">
               <thead>
                 <tr>
                   <c:set var="colCss" value="" />
@@ -117,15 +117,15 @@
               <tbody>
                 <c:forEach items="${rows}" var="r">
                   <tr>
-                    <td class="fw-semibold">#<c:out value="${r.id}" /></td>
-                    <td class="when"><c:out value="${r.dayLabel}" /></td>
-                    <td class="when"><c:out value="${r.timeRange}" /></td>
-                    <td><span class="venue-code"><c:out value="${r.venueCode}" /></span></td>
-                    <td><c:out value="${r.activityName}" /></td>
-                    <td class="when"><c:out value="${r.applicantName}" /></td>
-                    <td class="text-end"><c:out value="${r.expectedAttendees}" /></td>
-                    <td class="text-end"><c:out value="${r.hours}" /></td>
-                    <td><span class="status-badge status-${r.statusCss}"><i class="bi ${r.statusIcon}" aria-hidden="true"></i><c:out value="${r.status}" /></span></td>
+                    <td data-label="ID" class="fw-semibold">#<c:out value="${r.id}" /></td>
+                    <td data-label="Date" class="when"><c:out value="${r.dayLabel}" /></td>
+                    <td data-label="Time" class="when"><c:out value="${r.timeRange}" /></td>
+                    <td data-label="Venue"><span class="venue-code"><c:out value="${r.venueCode}" /></span></td>
+                    <td data-label="Activity"><c:out value="${r.activityName}" /></td>
+                    <td data-label="Applicant" class="when"><c:out value="${r.applicantName}" /></td>
+                    <td data-label="Pax" class="text-end"><c:out value="${r.expectedAttendees}" /></td>
+                    <td data-label="Hours" class="text-end"><c:out value="${r.hours}" /></td>
+                    <td data-label="Status"><span class="status-badge status-${r.statusCss}"><i class="bi ${r.statusIcon}" aria-hidden="true"></i><c:out value="${r.status}" /></span></td>
                   </tr>
                 </c:forEach>
                 <c:if test="${empty rows}"><tr><td colspan="9" class="text-center text-muted-2 py-4"><i class="bi bi-search me-1" aria-hidden="true"></i>No reservations match these filters.</td></tr></c:if>

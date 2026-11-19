@@ -299,7 +299,7 @@ def flow_2():
     N("any", "dec", "Any venue\nfound?", 1, 4, "2.6")
     N("e2", "err", "Empty state +\n\"Clear filters\" link", 0, 4, "2.7")
     N("cA2", "conn", "A", 0, 5)
-    N("cards", "io", "Venue cards; click\n\"View details\"", 1, 5, "2.8")
+    N("cards", "io", "Venue cards; click\n\"Check availability\"", 1, 5, "2.8")
     N("det", "proc", "Load venue detail + schedule\n(approved + blocked) for date", 1, 6, "2.9")
     N("chk", "io", "Enter date, start, end,\nattendees → Check", 1, 7, "2.10")
     N("cB", "conn", "B", 2, 7)

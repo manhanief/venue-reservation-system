@@ -1,7 +1,7 @@
 <%-- Admin navbar. Set activeNav to "dashboard", "requests", "venues", "users" or "reports"; navPending feeds the badge. --%>
-<nav class="navbar navbar-expand-lg navbar-dark vrs-navbar">
+<nav class="navbar navbar-expand-lg navbar-light vrs-navbar">
   <div class="container">
-    <a class="navbar-brand text-white" href="${ctx}/admin/dashboard">
+    <a class="navbar-brand" href="${ctx}/admin/dashboard">
       <span class="brand-mark"><i class="bi bi-building-check" aria-hidden="true"></i></span>
       <span class="brand-name">VRS<span class="brand-sub">Administrator</span></span>
     </a>

@@ -31,7 +31,7 @@
 <main class="py-4">
   <div class="container">
 
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4">
+    <div class="row row-cols-2 row-cols-xl-4 g-2 g-sm-3 mb-4">
       <div class="col">
         <div class="vrs-card kpi-card kpi-pending">
           <div class="d-flex justify-content-between align-items-start">
@@ -97,25 +97,25 @@
             </c:when>
             <c:otherwise>
               <div class="table-responsive">
-                <table class="table vrs-table table-hover">
+                <table class="table vrs-table table-stack table-hover">
                   <thead>
                     <tr><th scope="col">ID</th><th scope="col">Applicant</th><th scope="col">Activity &amp; venue</th><th scope="col">Date &amp; time</th><th scope="col" class="text-end">Pax</th><th scope="col">Check</th><th scope="col" class="text-end">Action</th></tr>
                   </thead>
                   <tbody>
                     <c:forEach items="${latest}" var="r">
                       <tr>
-                        <td class="fw-semibold">#<c:out value="${r.id}" /></td>
-                        <td><c:out value="${r.applicantName}" /><div class="small text-muted-2"><c:out value="${r.submittedShort}" /></div></td>
-                        <td><span class="fw-semibold"><c:out value="${r.activityName}" /></span><div class="small"><span class="venue-code"><c:out value="${r.venueCode}" /></span> <c:out value="${r.venueName}" /></div></td>
-                        <td class="when"><c:out value="${r.dayLabel}" /><div class="small text-muted-2"><c:out value="${r.timeRange}" /></div></td>
-                        <td class="text-end"><c:out value="${r.expectedAttendees}" /></td>
-                        <td>
+                        <td data-label="ID" class="fw-semibold">#<c:out value="${r.id}" /></td>
+                        <td data-label="Applicant"><c:out value="${r.applicantName}" /><div class="small text-muted-2"><c:out value="${r.submittedShort}" /></div></td>
+                        <td data-label="Activity &amp; venue"><span class="fw-semibold"><c:out value="${r.activityName}" /></span><div class="small"><span class="venue-code"><c:out value="${r.venueCode}" /></span> <c:out value="${r.venueName}" /></div></td>
+                        <td data-label="Date &amp; time" class="when"><c:out value="${r.dayLabel}" /><div class="small text-muted-2"><c:out value="${r.timeRange}" /></div></td>
+                        <td data-label="Pax" class="text-end"><c:out value="${r.expectedAttendees}" /></td>
+                        <td data-label="Check">
                           <c:choose>
                             <c:when test="${r.conflict}"><span class="flag flag-conflict"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>Conflict</span></c:when>
                             <c:otherwise><span class="flag flag-ok"><i class="bi bi-check-circle" aria-hidden="true"></i>Clear</span></c:otherwise>
                           </c:choose>
                         </td>
-                        <td class="text-end"><a href="${ctx}/admin/requests?id=${r.id}" class="btn btn-sm btn-outline-primary">Review</a></td>
+                        <td data-label="Action" class="text-end"><a href="${ctx}/admin/requests?id=${r.id}" class="btn btn-sm btn-outline-primary">Review</a></td>
                       </tr>
                     </c:forEach>
                   </tbody>

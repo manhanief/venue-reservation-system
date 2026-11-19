@@ -61,4 +61,13 @@
     <exception-type>java.lang.Throwable</exception-type>
     <location>/WEB-INF/views/error/500.jsp</location>
   </error-page>
+  <!-- Read every JSP and fragment as UTF-8 (pageEncoding in init.jspf only covers that fragment) -->
+  <jsp-config>
+    <jsp-property-group>
+      <url-pattern>*.jsp</url-pattern>
+      <url-pattern>*.jspf</url-pattern>
+      <page-encoding>UTF-8</page-encoding>
+    </jsp-property-group>
+  </jsp-config>
+
 </web-app>

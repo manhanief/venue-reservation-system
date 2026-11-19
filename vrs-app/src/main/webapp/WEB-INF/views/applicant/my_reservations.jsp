@@ -41,7 +41,7 @@
           <c:set var="pillActive" value="${(s == 'All' and empty status) or s == status}" />
           <li class="nav-item">
             <a class="nav-link${pillActive ? ' active' : ''}" ${pillActive ? 'aria-current="page"' : ''} href="<c:out value='${pillUrl}' />">
-              <c:if test="${s != 'All'}"><span class="status-dot" style="background:var(--vrs-${fn:toLowerCase(s)}-bg)"></span></c:if>
+              <c:if test="${s != 'All'}"><span class="status-dot" style="background:var(--vrs-${fn:toLowerCase(s)}-dot)"></span></c:if>
               <c:out value="${s}" /> <span class="count"><c:out value="${counts[s]}" /></span>
             </a>
           </li>
@@ -70,7 +70,7 @@
         </c:when>
         <c:otherwise>
           <div class="table-responsive">
-            <table class="table vrs-table table-hover align-middle">
+            <table class="table vrs-table table-stack table-hover align-middle">
               <thead>
                 <tr>
                   <c:set var="col" value="id" /><c:set var="colLabel" value="ID" /><c:set var="colCss" value="" />
@@ -91,14 +91,14 @@
               <tbody>
                 <c:forEach items="${rows}" var="r">
                   <tr class="${r.id == highlight ? 'row-new' : ''}">
-                    <td class="fw-semibold">#<c:out value="${r.id}" />
+                    <td data-label="ID" class="fw-semibold">#<c:out value="${r.id}" />
                       <c:if test="${r.id == highlight}"><span class="badge text-bg-primary ms-1">New</span></c:if></td>
-                    <td class="fw-semibold"><c:out value="${r.activityName}" /></td>
-                    <td><span class="venue-code"><c:out value="${r.venueCode}" /></span><div class="small text-muted-2"><c:out value="${r.venueName}" /></div></td>
-                    <td class="when"><c:out value="${r.dayLabel}" /><div class="small text-muted-2"><c:out value="${r.timeRange}" /></div></td>
-                    <td class="text-end"><c:out value="${r.expectedAttendees}" /></td>
-                    <td><span class="status-badge status-${r.statusCss}"><i class="bi ${r.statusIcon}" aria-hidden="true"></i><c:out value="${r.status}" /></span></td>
-                    <td class="remarks">
+                    <td data-label="Activity" class="fw-semibold"><c:out value="${r.activityName}" /></td>
+                    <td data-label="Venue"><span class="venue-code"><c:out value="${r.venueCode}" /></span><div class="small text-muted-2"><c:out value="${r.venueName}" /></div></td>
+                    <td data-label="Date & time" class="when"><c:out value="${r.dayLabel}" /><div class="small text-muted-2"><c:out value="${r.timeRange}" /></div></td>
+                    <td data-label="Attendees" class="text-end"><c:out value="${r.expectedAttendees}" /></td>
+                    <td data-label="Status"><span class="status-badge status-${r.statusCss}"><i class="bi ${r.statusIcon}" aria-hidden="true"></i><c:out value="${r.status}" /></span></td>
+                    <td data-label="Admin remarks" class="remarks">
                       <c:choose>
                         <c:when test="${r.status == 'Cancelled'}"><span class="fw-semibold text-body">Your reason:</span> <c:out value="${r.cancelReason}" /></c:when>
                         <c:when test="${not empty r.adminRemarks}"><i class="bi bi-chat-left-quote me-1" aria-hidden="true"></i><c:out value="${r.adminRemarks}" /></c:when>
@@ -106,7 +106,7 @@
                         <c:otherwise>&mdash;</c:otherwise>
                       </c:choose>
                     </td>
-                    <td class="text-end">
+                    <td data-label="Action" class="text-end">
                       <c:choose>
                         <c:when test="${r.cancellable}">
                           <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#cancelModal"

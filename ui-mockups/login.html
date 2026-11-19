@@ -5,20 +5,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Log in | Venue Reservation System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="assets/app.css">
 </head>
-<body data-states="default=Default (blank form)|client=Inline validation errors|invalid=Invalid email or password|inactive=Inactive account|expired=Session expired|loggedout=Logged out">
+<body class="auth-page" data-states="default=Default (blank form)|client=Inline validation errors|invalid=Invalid email or password|inactive=Inactive account|expired=Session expired|loggedout=Logged out">
 
 <!-- JSP: include /WEB-INF/jspf/navbar_public.jspf -->
-<nav class="navbar navbar-dark vrs-navbar">
+<nav class="navbar navbar-light vrs-navbar">
   <div class="container">
-    <a class="navbar-brand text-white" href="login.html">
+    <a class="navbar-brand" href="login.html">
       <span class="brand-mark"><i class="bi bi-building-check" aria-hidden="true"></i></span>
       <span class="brand-name">VRS<span class="brand-sub">Venue Reservation System</span></span>
     </a>
-    <span class="navbar-text text-white-50 small d-none d-sm-inline">
+    <span class="navbar-text small d-none d-sm-inline">
       <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Secure sign-in for applicants and administrators
     </span>
   </div>
@@ -50,8 +53,8 @@
 
         <!-- Right: login form -->
         <div class="col-lg-7 auth-form">
-          <h1 class="h3 fw-bold mb-1">Log in</h1>
-          <p class="text-muted-2 mb-4">One login for applicants and administrators. The system opens the right home page for your role.</p>
+          <h1 class="h3 fw-bold mb-1">Welcome back</h1>
+          <p class="text-muted-2 mb-4">Log in with your campus email. Applicants and administrators use the same page; you will land on the right home page for your role.</p>
 
           <!-- Server-side messages. JSP: <c:if test="${not empty error}"> ... </c:if> -->
           <div id="alertInvalid" class="alert alert-danger d-flex gap-2 align-items-start d-none" role="alert" data-show-state="invalid">
@@ -103,13 +106,13 @@
               </div>
             </div>
 
-            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+            <button type="submit" class="btn btn-primary btn-lg w-100 mt-2">
               <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Log in
             </button>
           </form>
 
-          <div class="d-flex gap-2 mt-4 p-3 rounded-3 bg-light border small text-muted-2">
-            <i class="bi bi-info-circle text-primary" aria-hidden="true"></i>
+          <div class="auth-tip">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
             <div>
               <strong class="text-body">Inactive accounts cannot log in.</strong>
               If your account has been deactivated, contact the VRS administrator.

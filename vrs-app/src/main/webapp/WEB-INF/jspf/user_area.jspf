@@ -1,11 +1,11 @@
-<%-- Right side of the navbar: avatar, name, role pill, Logout (POST with CSRF token). --%>
+<%-- Right side of the navbar: avatar, name, role, Logout (POST with CSRF token). --%>
 <div class="user-area d-flex align-items-center justify-content-between gap-3">
   <div class="user-chip">
     <span class="user-avatar" aria-hidden="true"><c:out value="${sessionScope.authUser.initials}" /></span>
-    <span><c:out value="${sessionScope.authUser.fullName}" /> <span class="role-pill ms-1"><c:out value="${sessionScope.authUser.roleLabel}" /></span></span>
+    <span class="user-name"><c:out value="${sessionScope.authUser.fullName}" /> <span class="role-pill"><c:out value="${sessionScope.authUser.roleLabel}" /></span></span>
   </div>
   <form method="post" action="${ctx}/logout" class="m-0">
     <%@ include file="/WEB-INF/jspf/csrf.jspf" %>
-    <button type="submit" class="btn btn-sm btn-outline-light"><i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Logout</button>
+    <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Log out</button>
   </form>
 </div>

@@ -6,7 +6,7 @@
 <head>
   <%@ include file="/WEB-INF/jspf/head.jspf" %>
 </head>
-<body>
+<body class="auth-page">
 <%@ include file="/WEB-INF/jspf/navbar_public.jspf" %>
 
 <main class="d-flex align-items-center py-4 py-md-5">
@@ -31,8 +31,8 @@
         </div>
 
         <div class="col-lg-7 auth-form">
-          <h1 class="h3 fw-bold mb-1">Log in</h1>
-          <p class="text-muted-2 mb-4">One login for applicants and administrators. The system opens the right home page for your role.</p>
+          <h1 class="h3 fw-bold mb-1">Welcome back</h1>
+          <p class="text-muted-2 mb-4">Log in with your campus email. Applicants and administrators use the same page; you will land on the right home page for your role.</p>
 
           <c:choose>
             <c:when test="${alert == 'invalid'}">
@@ -104,13 +104,13 @@
               </div>
             </div>
 
-            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+            <button type="submit" class="btn btn-primary btn-lg w-100 mt-2">
               <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Log in
             </button>
           </form>
 
-          <div class="d-flex gap-2 mt-4 p-3 rounded-3 bg-light border small text-muted-2">
-            <i class="bi bi-info-circle text-primary" aria-hidden="true"></i>
+          <div class="auth-tip">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
             <div>
               <strong class="text-body">Inactive accounts cannot log in.</strong>
               If your account has been deactivated, contact the VRS administrator.

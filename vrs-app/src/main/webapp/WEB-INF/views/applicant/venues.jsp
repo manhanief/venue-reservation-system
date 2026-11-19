@@ -33,6 +33,12 @@
 <main class="py-4">
   <div class="container">
 
+    <ol class="how-steps mb-4" aria-label="How booking works">
+      <li><span class="n" aria-hidden="true">1</span><div><strong>Find a venue</strong><span>Filter by keyword, size and date.</span></div></li>
+      <li><span class="n" aria-hidden="true">2</span><div><strong>Check availability</strong><span>See the day's schedule and pick a free slot.</span></div></li>
+      <li><span class="n" aria-hidden="true">3</span><div><strong>Send your request</strong><span>An administrator approves or rejects it.</span></div></li>
+    </ol>
+
     <section class="vrs-card filter-card mb-4" aria-labelledby="filterTitle">
       <h2 id="filterTitle" class="visually-hidden">Search filters</h2>
       <form class="needs-validation row g-3 align-items-start" novalidate action="${ctx}/venues" method="get">
@@ -123,7 +129,7 @@
                 <div class="venue-foot">
                   <span class="small text-muted-2 text-truncate"><c:out value="${v.description}" /></span>
                   <c:url var="detailUrl" value="/venues/detail"><c:param name="id" value="${v.id}" /><c:param name="date" value="${date}" /></c:url>
-                  <a href="<c:out value='${detailUrl}' />" class="btn btn-primary btn-sm">View details<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+                  <a href="<c:out value='${detailUrl}' />" class="btn btn-primary btn-sm">Check availability<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
                 </div>
               </article>
             </div>

@@ -15,6 +15,7 @@ The database scripts are in `../csc584_database/`.
 | 3 | Admin dashboard, requests (approve in a transaction with re-check / reject with remarks) | **Done** |
 | 4 | Admin venues + blocked periods CRUD, report (filters, sort, 10-row pages, print) | **Done** |
 | 5 | Admin **Users** page: add accounts (no self-registration), edit role, reset password, deactivate | **Done** |
+| 6 | Friendlier UI redesign (look and feel, phone cards); no change to behaviour. See section 4 | **Done** |
 
 All screens from the mockups are built.
 
@@ -89,7 +90,23 @@ src/main/webapp/
 src/test/java/     JUnit 5 tests (mvn test)
 ```
 
-## 4. Security and quality features
+## 4. Look and feel
+
+The UI was redesigned in Nov 2026 to be friendlier, without changing any servlet, service, DAO, URL or form field:
+
+| What | Details |
+|---|---|
+| Style | Light surfaces, one brand blue, rounded corners, soft shadows, *Plus Jakarta Sans* (Google Fonts, system-font fallback). All colours are tokens in `:root` of `assets/app.css` |
+| Navbar | White and sticky; active page is a soft blue pill; name + role + Log out on the right |
+| Status badges | Soft tints with dark text and an icon (Pending yellow, Approved green, Rejected red, Cancelled grey); Active/Inactive and role badges match |
+| Applicant home | "How booking works" (3 steps) above the filters; venue cards say **Check availability** |
+| Phones (< 768 px) | Every table (`vrs-table table-stack`) becomes stacked cards using `data-label` on each cell; sortable columns become "Sort by" chips; dashboard KPI cards two per row |
+| Caching | `head.jspf` links `app.css?v=N`; raise `N` after changing the stylesheet so browsers fetch the new file |
+| Encoding | `web.xml` `<jsp-config>` reads every JSP/JSPF as UTF-8 (fixed "Â·" in the cancel modal and "â€”" for an empty phone) |
+
+The mockups in `../ui-mockups/` use the same `app.css` (keep the two files identical).
+
+## 5. Security and quality features
 
 | Feature | Where |
 |---|---|
@@ -122,7 +139,7 @@ src/test/java/     JUnit 5 tests (mvn test)
 | An administrator cannot remove their own admin role or deactivate themself | `UserAdminService` |
 | A deactivated user, or one whose role changed, is logged out at their next request | `AuthFilter` |
 
-## 5. Tests
+## 6. Tests
 
 - `mvn test`: unit tests for the overlap rule, email/number/date validation, initials.
 - End-to-end HTTP checks against Oracle 23ai Free on 15 Nov 2026 (database reset to the seed data afterwards):
@@ -142,3 +159,5 @@ src/test/java/     JUnit 5 tests (mvn test)
     new user can log in, role change and deactivation end the old session at the next click, reset password, reactivate,
     cannot demote or deactivate yourself, CSRF and role checks, no public registration page).
   - Plus a headless-browser check that Edit / Add / Deactivate / Delete buttons fill their modals correctly.
+- UI redesign (18 Nov 2026): every applicant and admin page, the error page and the modals checked in a browser at 1440 px
+  and 375 px (no sideways page scroll, every table fits at 1440 px, stacked cards on phones); `mvn test` passed.

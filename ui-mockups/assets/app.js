@@ -180,6 +180,23 @@
     });
   }
 
+  /** Phone cards: give every cell of a .table-stack table a data-label taken from its column header
+      (the real app writes these in the JSP; here some rows are rendered by script, so label them on change). */
+  function wireStackLabels() {
+    document.querySelectorAll("table.table-stack").forEach((table) => {
+      const labels = Array.from(table.querySelectorAll("thead th")).map((th) => th.textContent.trim());
+      const label = () => table.querySelectorAll("tbody tr").forEach((tr) => {
+        if (tr.querySelector("td[colspan]")) return;
+        tr.querySelectorAll(":scope > td").forEach((td, i) => {
+          if (!td.hasAttribute("data-label") && labels[i]) td.setAttribute("data-label", labels[i]);
+        });
+      });
+      label();
+      const body = table.querySelector("tbody");
+      if (body) new MutationObserver(label).observe(body, { childList: true });
+    });
+  }
+
   window.VRS = { state, toast, handlers: {} };
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -188,5 +205,6 @@
     wireForms();
     wireSort();
     wireSmallBits();
+    wireStackLabels();
   });
 })();

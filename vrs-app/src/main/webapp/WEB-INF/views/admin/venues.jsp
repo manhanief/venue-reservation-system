@@ -52,7 +52,7 @@
       </div>
       <section class="vrs-card" aria-label="Venues">
         <div class="table-responsive">
-          <table class="table vrs-table table-hover">
+          <table class="table vrs-table table-stack table-hover">
             <thead>
               <tr>
                 <c:set var="col" value="code" /><c:set var="colLabel" value="Code" /><c:set var="colCss" value="" />
@@ -71,18 +71,18 @@
             <tbody>
               <c:forEach items="${venues}" var="v">
                 <tr class="${v.active ? '' : 'row-inactive'}">
-                  <td><span class="venue-code"><c:out value="${v.code}" /></span></td>
-                  <td class="fw-semibold text-body"><c:out value="${v.name}" /></td>
-                  <td><c:out value="${v.location}" /></td>
-                  <td class="text-end"><c:out value="${v.capacity}" /></td>
-                  <td class="small" style="min-width:200px"><c:out value="${v.facilities}" /></td>
-                  <td>
+                  <td data-label="Code"><span class="venue-code"><c:out value="${v.code}" /></span></td>
+                  <td data-label="Name" class="fw-semibold text-body"><c:out value="${v.name}" /></td>
+                  <td data-label="Location"><c:out value="${v.location}" /></td>
+                  <td data-label="Capacity" class="text-end"><c:out value="${v.capacity}" /></td>
+                  <td data-label="Facilities" class="small" style="min-width:200px"><c:out value="${v.facilities}" /></td>
+                  <td data-label="Status">
                     <c:choose>
                       <c:when test="${v.active}"><span class="active-badge text-bg-success"><i class="bi bi-check-circle me-1" aria-hidden="true"></i>Active</span></c:when>
                       <c:otherwise><span class="active-badge text-bg-secondary"><i class="bi bi-pause-circle me-1" aria-hidden="true"></i>Inactive</span></c:otherwise>
                     </c:choose>
                   </td>
-                  <td class="text-end text-nowrap">
+                  <td data-label="Actions" class="text-end text-nowrap">
                     <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#venueModal"
                             data-title="Edit venue <c:out value='${v.code}' />" data-fill="<c:out value='${v.editJson}' />"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit</button>
                     <c:choose>
@@ -126,20 +126,20 @@
       </div>
       <section class="vrs-card" aria-label="Blocked periods">
         <div class="table-responsive">
-          <table class="table vrs-table table-hover">
+          <table class="table vrs-table table-stack table-hover">
             <thead>
               <tr><th scope="col">ID</th><th scope="col">Venue</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Reason</th><th scope="col">Created by</th><th scope="col" class="text-end">Actions</th></tr>
             </thead>
             <tbody>
               <c:forEach items="${blocked}" var="b">
                 <tr class="${b.past ? 'row-inactive' : ''}">
-                  <td class="fw-semibold">#<c:out value="${b.id}" /></td>
-                  <td><span class="venue-code"><c:out value="${b.venueCode}" /></span></td>
-                  <td class="when"><c:out value="${b.startDay}" /><div class="small text-muted-2"><c:out value="${b.startTime}" /></div></td>
-                  <td class="when"><c:out value="${b.endDay}" /><div class="small text-muted-2"><c:out value="${b.endTime}" /></div></td>
-                  <td><c:out value="${b.reason}" /></td>
-                  <td class="small"><c:out value="${b.createdBy}" /></td>
-                  <td class="text-end text-nowrap">
+                  <td data-label="ID" class="fw-semibold">#<c:out value="${b.id}" /></td>
+                  <td data-label="Venue"><span class="venue-code"><c:out value="${b.venueCode}" /></span></td>
+                  <td data-label="From" class="when"><c:out value="${b.startDay}" /><div class="small text-muted-2"><c:out value="${b.startTime}" /></div></td>
+                  <td data-label="To" class="when"><c:out value="${b.endDay}" /><div class="small text-muted-2"><c:out value="${b.endTime}" /></div></td>
+                  <td data-label="Reason"><c:out value="${b.reason}" /></td>
+                  <td data-label="Created by" class="small"><c:out value="${b.createdBy}" /></td>
+                  <td data-label="Actions" class="text-end text-nowrap">
                     <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#blockedModal"
                             data-title="Edit blocked period #${b.id}" data-fill="<c:out value='${b.editJson}' />"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit</button>
                     <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal"

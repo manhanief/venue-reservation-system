@@ -24,16 +24,16 @@ Bootstrap Icons 1.11.3 (jsDelivr CDN), one shared stylesheet and one small scrip
 | `admin_reports.html` | 5.5c Reservation report |
 | `admin_venues.html` | 5.6 Venues & blocked periods |
 | `admin_users.html` | 5.7 Users (account management by administrators; there is no self-registration) |
-| `assets/app.css` | Shared styles. All colours are CSS variables in `:root` (brand, neutrals, the 4 status colours, timeline colours) |
+| `assets/app.css` | Shared styles, identical to `../vrs-app/src/main/webapp/assets/app.css`. All colours are CSS variables in `:root` (brand, neutrals, the 4 status colours, timeline colours) |
 | `assets/app.js` | Demo-only behaviour: mockup states, client-side validation, toasts, sortable headers, character counter, password toggle |
-| `screenshots/` | 38 PNGs: every screen and key state at 1440 px, two at 390 px phone width, and the storyboard |
+| `screenshots/` | 40 PNGs: every screen and key state at 1440 px, four at 390 px phone width (venues, venue detail, My Reservations, report), and the storyboard |
 | `tools/screenshot.mjs` | Re-creates all screenshots with the Google Chrome already installed (Node 22+, no packages) |
 
 ## Shared layout (every page)
 
 | Part | Details | Future JSP |
 |---|---|---|
-| Navbar | Brand mark (no university logo), role-based menu, active page highlighted (white tint + yellow underline, `aria-current="page"`), user name + role pill, Logout. Collapses to a menu button below 992 px. | `/WEB-INF/jspf/navbar_applicant.jspf`, `navbar_admin.jspf`, `navbar_public.jspf` (login) |
+| Navbar | White, stays at the top while scrolling. Brand mark (no university logo), role-based menu, active page shown as a soft blue pill (`aria-current="page"`), user name with role underneath, Log out. Collapses to a menu button below 992 px. | `/WEB-INF/jspf/navbar_applicant.jspf`, `navbar_admin.jspf`, `navbar_public.jspf` (login) |
 | Applicant menu | Venues, My Reservations | |
 | Admin menu | Dashboard, Requests (pending count badge), Venues & Blocked Periods, Users, Reports | |
 | Breadcrumbs + page title | On every page except login (a trail above the login page would have nothing to link to) | inside each view |
@@ -42,8 +42,17 @@ Bootstrap Icons 1.11.3 (jsDelivr CDN), one shared stylesheet and one small scrip
 Each page marks these blocks with `<!-- JSP: include ... -->` comments, and marks repeated rows with
 `<!-- JSP: <c:forEach ...> -->`, so the HTML can be split into JSP views and fragments directly.
 
-**Status badges** (one CSS class each, used on every screen): PENDING = warning (yellow), APPROVED = success (green),
-REJECTED = danger (red), CANCELLED = secondary (grey). Each badge also has an icon, so colour is not the only cue.
+**Look and feel** (friendly redesign, Nov 2026): light surfaces, one brand blue (`--vrs-primary #2f5bd3`),
+rounded corners (14 px cards, 10 px buttons and fields), soft shadows and the free *Plus Jakarta Sans* font
+(Google Fonts, falls back to the system font). Buttons and form fields are larger and have a clear focus ring.
+
+**Status badges** (one CSS class each, used on every screen): Pending = warning (yellow), Approved = success (green),
+Rejected = danger (red), Cancelled = secondary (grey), drawn as soft tints with dark text. Each badge also has an icon,
+so colour is not the only cue. Active/Inactive and role badges use the same tints.
+
+**Tables on phones:** below 768 px every table (classes `vrs-table table-stack`) turns into stacked cards: one card per row,
+the column name on the left (`data-label` on each cell) and the value on the right, action buttons at the bottom. Sortable
+columns become a row of "Sort by" chips. On larger screens the tables are unchanged.
 
 ## Mockup states
 
@@ -79,7 +88,8 @@ Each screen can show several states for review and screenshots:
 | Filter bar | Keyword, minimum capacity, date (defaults to Fri 20 Nov 2026), Search + Clear |
 | Validation | Capacity must be at least 1, date cannot be in the past (state `invalid`) |
 | Result summary | "5 active venues · availability shown for Fri, 20 Nov 2026"; inactive venues are not listed |
-| Venue cards | Name, code, location, capacity, facilities, that day's busy times, "View details". No tags |
+| "How booking works" | Three steps above the filters: Find a venue → Check availability → Send your request (compact row on phones) |
+| Venue cards | Name, code, location, capacity, facilities, that day's busy times, "Check availability". No tags |
 | Empty state | "No venues match your filters" + Clear filters (state `empty`) |
 | Header shortcut | My Reservations button with "2 pending" badge |
 
@@ -192,13 +202,14 @@ Each screen can show several states for review and screenshots:
 | Confirmation modals (no `confirm()`) | Submit (5.3), cancel (5.4), approve and reject (5.5b), deactivate and delete (5.6), deactivate user (5.7) |
 | Success toasts | 5.4 submitted / cancelled, 5.5a welcome, 5.5b approved / rejected, 5.6 saved / deactivated / deleted |
 | Searchable / sortable / paginated tables | 5.4, 5.5c, 5.6, 5.7 (5.5b list is searchable) |
-| Responsive layout | All pages checked at 390 px: no page-level sideways scroll; wide tables scroll inside their card |
+| Responsive layout | All pages checked at 390 px: no page-level sideways scroll; tables become stacked cards with sort chips; dashboard KPI cards two per row |
 | Accessibility basics | Labels on every field, `aria-current`, `aria-live` results, status icons + text, keyboard-sortable headers, visible focus ring |
 
 ## Screenshots
 
 `screenshots/` file names start with the proposal section (for example `5.2b_venue_detail_conflict.png`).
-Phone-width examples: `phone_390_venue_detail_conflict.png`, `phone_390_my_reservations.png`.
+Phone-width examples: `phone_390_venues.png`, `phone_390_venue_detail_conflict.png`, `phone_390_my_reservations.png`,
+`phone_390_admin_reports.png` (stacked table cards).
 
 To re-create them after a change (from the project folder):
 

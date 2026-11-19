@@ -47,7 +47,7 @@ Data used in the examples comes from `../csc584_database/seed.sql`. Reference "t
 | 2.1–2.2 | Applicant home is the Venues page: keyword, minimum capacity, date filters. |
 | 2.3–2.4 | Invalid filters (capacity < 1, past date) → inline errors; back to the form. |
 | 2.5–2.7 | Only **active** venues are queried (OC-01 never appears). No results → empty state with "Clear filters" (connector **A**). |
-| 2.8–2.9 | Venue cards → "View details" loads the venue and the schedule for the chosen date: approved bookings and blocked periods. |
+| 2.8–2.9 | Venue cards → "Check availability" loads the venue and the schedule for the chosen date: approved bookings and blocked periods. |
 | 2.10–2.12 | Availability form: date, start, end, expected attendees. Rules: start in the future, end after start, attendees ≤ capacity. |
 | 2.13–2.14 | Overlap with an **Approved** booking or a blocked period → CONFLICT result showing the clashing slot and "Try another time" (connector **B**). Example: DK-A01, 20 Nov 15:00–18:00 clashes with #10 (14:00–17:00). Pending requests do not block. |
 | 2.15 | AVAILABLE → "Continue to booking" (connector **C** to Part 2). |

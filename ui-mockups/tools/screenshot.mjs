@@ -54,6 +54,8 @@ const SHOTS = [
   ["5.7_admin_users_deactivate_modal", "admin_users.html", "deactivate", 1440],
   ["phone_390_venue_detail_conflict", "venue_detail.html", "", 390],
   ["phone_390_my_reservations", "my_reservations.html", "", 390],
+  ["phone_390_venues", "venues.html", "", 390],
+  ["phone_390_admin_reports", "admin_reports.html", "", 390],
   ["0_storyboard_index", "index.html", "", 1440],
 ];
 

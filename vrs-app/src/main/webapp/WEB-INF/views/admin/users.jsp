@@ -49,7 +49,7 @@
 
     <section class="vrs-card" aria-label="Users">
       <div class="table-responsive">
-        <table class="table vrs-table table-hover">
+        <table class="table vrs-table table-stack table-hover">
           <thead>
             <tr>
               <c:set var="colCss" value="" />
@@ -66,23 +66,23 @@
             <c:forEach items="${users}" var="u">
               <c:set var="isMe" value="${u.id == sessionScope.authUser.id}" />
               <tr class="${u.active ? '' : 'row-inactive'}">
-                <td class="fw-semibold text-body"><c:out value="${u.fullName}" /><c:if test="${isMe}"> <span class="badge text-bg-light border ms-1">You</span></c:if></td>
-                <td><c:out value="${u.email}" /></td>
-                <td class="when"><c:out value="${empty u.phone ? '—' : u.phone}" /></td>
-                <td>
+                <td data-label="Name" class="fw-semibold text-body col-name"><c:out value="${u.fullName}" /><c:if test="${isMe}"> <span class="badge text-bg-light border ms-1">You</span></c:if></td>
+                <td data-label="Email"><c:out value="${u.email}" /></td>
+                <td data-label="Phone" class="when"><c:out value="${empty u.phone ? '—' : u.phone}" /></td>
+                <td data-label="Role">
                   <c:choose>
                     <c:when test="${u.admin}"><span class="active-badge text-bg-primary"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Administrator</span></c:when>
                     <c:otherwise><span class="active-badge text-bg-light border"><i class="bi bi-person me-1" aria-hidden="true"></i>Applicant</span></c:otherwise>
                   </c:choose>
                 </td>
-                <td>
+                <td data-label="Status">
                   <c:choose>
                     <c:when test="${u.active}"><span class="active-badge text-bg-success"><i class="bi bi-check-circle me-1" aria-hidden="true"></i>Active</span></c:when>
                     <c:otherwise><span class="active-badge text-bg-secondary"><i class="bi bi-pause-circle me-1" aria-hidden="true"></i>Inactive</span></c:otherwise>
                   </c:choose>
                 </td>
-                <td class="when small"><c:out value="${u.createdLabel}" /></td>
-                <td class="text-end text-nowrap">
+                <td data-label="Created" class="when small"><c:out value="${u.createdLabel}" /></td>
+                <td data-label="Actions" class="text-end text-nowrap">
                   <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#userModal"
                           data-title="Edit user" data-fill="<c:out value='${u.editJson}' />"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit</button>
                   <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#passwordModal"
