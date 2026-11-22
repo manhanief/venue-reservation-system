@@ -219,8 +219,8 @@
 </div>
 
 <!-- Toasts shown by state -->
-<template data-toast-state="submitted" data-toast-type="success"><strong>Request #13 submitted.</strong><br>Status: Pending. You will see the admin's decision here.</template>
-<template data-toast-state="cancelled" data-toast-type="success"><strong>Reservation #2 cancelled.</strong><br>The time slot has been released.</template>
+<template data-toast-state="submitted" data-toast-type="success"><strong>Request #13 is sent!</strong><br>It is Pending for now, and the administrator's decision will show up here.</template>
+<template data-toast-state="cancelled" data-toast-type="success"><strong>Reservation #2 is cancelled.</strong><br>The time slot is now free for others.</template>
 
 <!-- JSP: include /WEB-INF/jspf/footer.jspf -->
 <footer class="vrs-footer">
@@ -294,7 +294,7 @@
       const id = target.dataset.id;
       markCancelled(target, form.reason.value.trim());
       bootstrap.Modal.getOrCreateInstance($("cancelModal")).hide();
-      VRS.toast(`<strong>Reservation #${id} cancelled.</strong><br>The time slot has been released.`, "success");
+      VRS.toast(`<strong>Reservation #${id} is cancelled.</strong><br>The time slot is now free for others.`, "success");
       refresh();
     };
 

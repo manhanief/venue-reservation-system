@@ -52,7 +52,7 @@ public class ReservationService {
         Map<String, String> errors = new LinkedHashMap<>(slot.getErrors());
         errors.putAll(validateDetails(activity, purpose));
         if (!errors.isEmpty()) {
-            throw new BookingException("Please correct the highlighted fields.", errors);
+            throw new BookingException("Almost there. Please check the highlighted fields.", errors);
         }
 
         try (Connection c = ConnectionFactory.getConnection()) {
@@ -60,16 +60,16 @@ public class ReservationService {
             try {
                 Optional<Venue> venue = venueDao.lockById(c, venueId);
                 if (venue.isEmpty() || !venue.get().isActive()) {
-                    throw new BookingException("This venue is no longer available for booking.");
+                    throw new BookingException("Sorry, this venue cannot be booked any more.");
                 }
                 if (slot.getAttendees() > venue.get().getCapacity()) {
-                    throw new BookingException("Expected attendees exceed the venue capacity ("
-                            + venue.get().getCapacity() + ").");
+                    throw new BookingException("Too many people for this venue. It holds up to "
+                            + venue.get().getCapacity() + " people.");
                 }
                 List<BusySlot> busy = scheduleDao.findBusyForVenue(c, venueId, slot.getStartAt(), slot.getEndAt());
                 if (!busy.isEmpty()) {
                     BusySlot b = busy.get(0);
-                    throw new BookingException("This time is no longer available: it overlaps "
+                    throw new BookingException("Sorry, this time was just taken. It overlaps "
                             + (b.isBlocked() ? "a blocked period (" + b.getLabel() + ")" : "an approved booking")
                             + ", " + b.getTimeRange() + ". Please choose another time.");
                 }
@@ -92,16 +92,16 @@ public class ReservationService {
     public Reservation cancel(long userId, long reservationId, String reason) throws BookingException, SQLException {
         String r = reason == null ? "" : reason.trim();
         if (r.length() < 5 || r.length() > 255) {
-            throw new BookingException("Please give a reason for cancelling (5 to 255 characters).");
+            throw new BookingException("Please tell us why you are cancelling (5 to 255 characters).");
         }
         try (Connection c = ConnectionFactory.getConnection()) {
             c.setAutoCommit(false);
             try {
                 Reservation res = reservationDao.lockOwn(c, reservationId, userId)
-                        .orElseThrow(() -> new BookingException("Reservation not found."));
+                        .orElseThrow(() -> new BookingException("Sorry, we could not find this reservation."));
                 if (!res.isCancellable()) {
                     throw new BookingException("Reservation #" + reservationId
-                            + " cannot be cancelled. Only upcoming Pending or Approved reservations can be cancelled.");
+                            + " cannot be cancelled. You can only cancel upcoming reservations that are Pending or Approved.");
                 }
                 reservationDao.cancel(c, reservationId, r, AppClock.now());
                 c.commit();

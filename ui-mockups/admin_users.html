@@ -193,13 +193,13 @@
 <div class="modal fade" id="userModal" tabindex="-1" aria-labelledby="umTitle" aria-hidden="true" data-modal-state="adduser emailtaken">
   <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content">
-      <form class="needs-validation" novalidate data-success-toast="&lt;strong&gt;Account saved.&lt;/strong&gt;" autocomplete="off">
+      <form class="needs-validation" novalidate data-success-toast="&lt;strong&gt;Account is saved.&lt;/strong&gt;" autocomplete="off">
         <div class="modal-header">
           <h2 class="modal-title fs-5" id="umTitle">Add user</h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <div class="alert alert-danger small d-flex gap-2 d-none" role="alert" data-show-state="emailtaken"><i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i><div>The account was not saved. aina@student.example.edu.my is already registered.</div></div>
+          <div class="alert alert-danger small d-flex gap-2 d-none" role="alert" data-show-state="emailtaken"><i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i><div><strong>Not saved yet.</strong> aina@student.example.edu.my is already registered, so please use another email.</div></div>
           <div class="row g-3">
             <div class="col-md-6">
               <label for="umName" class="form-label">Full name<span class="req" aria-hidden="true">*</span></label>
@@ -252,7 +252,7 @@
 <div class="modal fade" id="passwordModal" tabindex="-1" aria-labelledby="pmTitle" aria-hidden="true" data-modal-state="resetpw">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-      <form class="needs-validation" novalidate data-success-toast="&lt;strong&gt;Password changed.&lt;/strong&gt;&lt;br&gt;The user can log in with the new password now." autocomplete="off">
+      <form class="needs-validation" novalidate data-success-toast="&lt;strong&gt;Password is changed.&lt;/strong&gt;&lt;br&gt;They can log in with the new password now." autocomplete="off">
         <div class="modal-header">
           <h2 class="modal-title fs-5" id="pmTitle"><i class="bi bi-key text-primary me-2" aria-hidden="true"></i>Reset password</h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -281,7 +281,7 @@
 <div class="modal fade" id="deactivateUserModal" tabindex="-1" aria-labelledby="duTitle" aria-hidden="true" data-modal-state="deactivate">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-      <form class="needs-validation" novalidate data-success-toast="&lt;strong&gt;Account deactivated.&lt;/strong&gt;&lt;br&gt;The user can no longer log in.">
+      <form class="needs-validation" novalidate data-success-toast="&lt;strong&gt;Account is deactivated.&lt;/strong&gt;&lt;br&gt;They cannot log in any more.">
         <div class="modal-header">
           <h2 class="modal-title fs-5" id="duTitle"><i class="bi bi-pause-circle text-warning me-2" aria-hidden="true"></i>Deactivate <span class="js-uname">Daniel Lim (dummy)</span>?</h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -302,7 +302,7 @@
   </div>
 </div>
 
-<template data-toast-state="saved" data-toast-type="success"><strong>Account new@student.example.edu.my created.</strong><br>Give the user their first password securely.</template>
+<template data-toast-state="saved" data-toast-type="success"><strong>Account new@student.example.edu.my is created.</strong><br>Please share the first password with them privately.</template>
 
 <!-- JSP: include /WEB-INF/jspf/footer.jspf -->
 <footer class="vrs-footer">
@@ -336,7 +336,7 @@
       document.querySelectorAll(`#${id} .js-uname`).forEach((x) => (x.textContent = b.dataset.name));
       document.querySelectorAll(`#${id} .js-uemail`).forEach((x) => (x.textContent = b.dataset.email));
     }));
-    document.querySelectorAll("[data-reactivate]").forEach((b) => b.addEventListener("click", () => VRS.toast("<strong>Account reactivated.</strong><br>The user can log in again.", "success")));
+    document.querySelectorAll("[data-reactivate]").forEach((b) => b.addEventListener("click", () => VRS.toast("<strong>Account is active again.</strong><br>They can log in now.", "success")));
   })();
 </script>
 </body>

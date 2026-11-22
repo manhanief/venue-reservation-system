@@ -61,7 +61,7 @@ public class VenueAdminService {
         }
         if (!errors.isEmpty()) {
             throw new BookingException(errors.containsKey("code") && errors.get("code").startsWith("Venue code already exists")
-                    ? "The venue was not saved. Venue code " + code + " already exists."
+                    ? "Not saved yet. The venue code " + code + " is already used, so please choose another one."
                     : "The venue was not saved. Please correct the highlighted fields.", errors);
         }
 
@@ -77,14 +77,14 @@ public class VenueAdminService {
             if (id != null) {
                 v.setId(id);
                 if (!dao.update(v)) {
-                    throw new BookingException("This venue no longer exists.");
+                    throw new BookingException("Sorry, we could not find this venue. It may have been removed.");
                 }
             } else {
                 dao.insert(v);
             }
         } catch (SQLIntegrityConstraintViolationException dup) {
             // UNIQUE(venue_code) caught a duplicate saved by someone else a moment ago (ORA-00001)
-            throw new BookingException("The venue was not saved. Venue code " + code + " already exists.",
+            throw new BookingException("Not saved yet. The venue code " + code + " is already used, so please choose another one.",
                     Map.of("code", "Venue code already exists. Choose a different code."));
         }
         return code;
@@ -93,7 +93,7 @@ public class VenueAdminService {
     /** Soft delete or reactivate. */
     public void setActive(long venueId, boolean active) throws BookingException, SQLException {
         if (!dao.setActive(venueId, active)) {
-            throw new BookingException("This venue no longer exists.");
+            throw new BookingException("Sorry, we could not find this venue. It may have been removed.");
         }
     }
 }

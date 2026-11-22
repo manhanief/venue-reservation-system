@@ -58,7 +58,7 @@ public class BlockedPeriodService {
             errors.put("reason", "Reason is required (up to 255 characters).");
         }
         if (!errors.isEmpty()) {
-            throw new BookingException("The blocked period was not saved. Please correct the highlighted fields.", errors);
+            throw new BookingException("Not saved yet. Please check the highlighted fields.", errors);
         }
 
         try (Connection c = ConnectionFactory.getConnection()) {
@@ -66,20 +66,20 @@ public class BlockedPeriodService {
             try {
                 Optional<Venue> venue = venueDao.lockById(c, venueId);
                 if (venue.isEmpty()) {
-                    throw new BookingException("The blocked period was not saved. Choose a venue.", Map.of("venueId", "Choose a venue."));
+                    throw new BookingException("Not saved yet. Please choose a venue.", Map.of("venueId", "Choose a venue."));
                 }
                 Optional<String[]> clash = dao.findApprovedOverlap(c, venueId, start, end);
                 if (clash.isPresent()) {
                     String[] x = clash.get();
                     String msg = "Overlaps approved reservation " + x[0].split(" ")[0] + ".";
-                    throw new BookingException("Not saved: overlaps an approved reservation. " + x[0] + " uses "
+                    throw new BookingException("Not saved yet. This time overlaps an approved reservation: " + x[0] + " uses "
                             + venue.get().getCode() + " on " + x[1] + ", " + x[2]
-                            + ". Choose another time, or cancel that booking first.", Map.of("start", msg, "end", msg));
+                            + ". Please pick another time, or cancel that booking first.", Map.of("start", msg, "end", msg));
                 }
                 if (f.isEdit()) {
                     Integer id = Validator.toInt(f.blockedId());
                     if (id == null || !dao.update(c, id, venueId, start, end, reason)) {
-                        throw new BookingException("This blocked period no longer exists.");
+                        throw new BookingException("Sorry, we could not find this blocked period. It may have been removed.");
                     }
                 } else {
                     dao.insert(c, venueId, start, end, reason, adminId, AppClock.now());
@@ -96,7 +96,7 @@ public class BlockedPeriodService {
     public void delete(long id) throws BookingException, SQLException {
         try (Connection c = ConnectionFactory.getConnection()) {
             if (!dao.delete(c, id)) {
-                throw new BookingException("This blocked period no longer exists.");
+                throw new BookingException("Sorry, we could not find this blocked period. It may have been removed.");
             }
         }
     }

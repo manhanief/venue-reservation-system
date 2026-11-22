@@ -31,12 +31,12 @@ public class CancelReservationServlet extends HttpServlet {
                 throw new BookingException("Reservation not found.");
             }
             reservations.cancel(user.getId(), id, req.getParameter("cancelReason"));
-            Flash.success(req, "Reservation #" + id + " cancelled. The time slot has been released.");
+            Flash.success(req, "Reservation #" + id + " is cancelled. The time slot is now free for others.");
         } catch (BookingException e) {
             Flash.error(req, e.getMessage());
         } catch (SQLException e) {
             LOG.log(Level.SEVERE, "Could not cancel reservation " + id, e);
-            Flash.error(req, "The reservation could not be cancelled because of a system problem. Nothing was changed. Please try again.");
+            Flash.error(req, "Sorry, something went wrong on our side. Nothing was changed, so please try again.");
         }
         res.sendRedirect(req.getContextPath() + "/my-reservations" + safeQuery(req.getParameter("returnQuery")));
     }

@@ -86,7 +86,7 @@
 
     <c:choose>
       <c:when test="${not empty errors}">
-        <div class="alert alert-warning d-flex gap-2"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><div>Please correct the date range to see the report.</div></div>
+        <div class="alert alert-warning d-flex gap-2"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i><div>Please fix the dates: &ldquo;From&rdquo; must be on or before &ldquo;To&rdquo;.</div></div>
       </c:when>
       <c:otherwise>
         <div class="row row-cols-1 row-cols-sm-3 g-3 mb-3">

@@ -21,7 +21,22 @@ if [ ! -d "$CATALINA_BASE/conf" ]; then
   sed -i.bak -e "s/port=\"8080\"/port=\"$PORT\"/" -e 's/port="8005"/port="8015"/' "$CATALINA_BASE/conf/server.xml"
 fi
 
-mvn -q -B clean package
+# Only one build at a time: a second run (another terminal, or VS Code) would delete target/ while
+# this one is copying into it ("Could not copy webapp sources"). Wait for the other build instead.
+LOCK="$PWD/.build.lock"
+while [ -f "$LOCK" ] && kill -0 "$(cat "$LOCK" 2>/dev/null)" 2>/dev/null; do
+  echo "Another build is running. Waiting for it to finish..."
+  sleep 3
+done
+echo $$ > "$LOCK"
+trap 'rm -f "$LOCK"' EXIT
+
+echo "Building the app..."
+if ! mvn -q -B clean package; then
+  echo "Build failed once (a file may have been busy). Trying again..."
+  sleep 3
+  mvn -q -B clean package
+fi
 cp target/vrs.war "$CATALINA_BASE/webapps/vrs.war"
 
 if ! curl -s -o /dev/null "http://localhost:$PORT/"; then

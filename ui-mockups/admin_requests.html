@@ -273,8 +273,8 @@
       list = list.filter((x) => x.id !== r.id);
       bootstrap.Modal.getOrCreateInstance($(kind === "approve" ? "approveModal" : "rejectModal")).hide();
       VRS.toast(kind === "approve"
-        ? `<strong>Request #${r.id} approved.</strong><br>${r.name} will see the new status.`
-        : `<strong>Request #${r.id} rejected.</strong><br>Your remarks were sent to ${r.name}.`, kind === "approve" ? "success" : "info");
+        ? `<strong>Request #${r.id} is approved.</strong><br>${r.act} is now booked.`
+        : `<strong>Request #${r.id} is rejected.</strong><br>The applicant will see your remarks.`, kind === "approve" ? "success" : "info");
       select(list[0] && list[0].id);
     }
     VRS.handlers.approve = () => decide("approve");
@@ -295,7 +295,7 @@
       document.addEventListener("DOMContentLoaded", () => {
         list = list.filter((x) => x.id !== 8);
         select(2);
-        VRS.toast("<strong>Request #8 approved.</strong><br>Priya Nair (dummy) will see the new status.", "success");
+        VRS.toast("<strong>Request #8 is approved.</strong><br>Charity Bazaar Briefing is now booked.", "success");
       });
     }
     if (VRS.state === "rejecterror") document.querySelector("#rejectModal form").classList.add("was-validated");

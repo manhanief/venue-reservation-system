@@ -84,12 +84,12 @@ public class UserAdminService {
                 errors.put("role", "You cannot remove your own administrator role.");
             }
             if (!f.active()) {
-                errors.put("active", "You cannot deactivate your own account.");
+                errors.put("active", "You cannot deactivate your own account. Ask another administrator if needed.");
             }
         }
         if (!errors.isEmpty()) {
             throw new BookingException(errors.containsKey("email") && errors.get("email").startsWith("An account")
-                    ? "The account was not saved. " + email + " is already registered."
+                    ? "Not saved yet. " + email + " is already registered, so please use another email."
                     : "The account was not saved. Please correct the highlighted fields.", errors);
         }
 
@@ -103,14 +103,14 @@ public class UserAdminService {
             if (id != null) {
                 u.setId(id);
                 if (!dao.update(u)) {
-                    throw new BookingException("This account no longer exists.");
+                    throw new BookingException("Sorry, we could not find this account. It may have been removed.");
                 }
             } else {
                 dao.insert(u, BCrypt.hashpw(password, BCrypt.gensalt(10)), AppClock.now());
             }
         } catch (SQLIntegrityConstraintViolationException dup) {
             // UNIQUE(email) caught an account saved by someone else a moment ago (ORA-00001)
-            throw new BookingException("The account was not saved. " + email + " is already registered.",
+            throw new BookingException("Not saved yet. " + email + " is already registered, so please use another email.",
                     Map.of("email", "An account with this email already exists."));
         }
     }
@@ -119,20 +119,20 @@ public class UserAdminService {
     public void resetPassword(long userId, String password, String confirm) throws BookingException, SQLException {
         String problem = passwordProblem(password, confirm);
         if (problem != null) {
-            throw new BookingException("The password was not changed. " + problem, Map.of("password", problem));
+            throw new BookingException("Password not changed yet. " + problem, Map.of("password", problem));
         }
         if (!dao.setPassword(userId, BCrypt.hashpw(password, BCrypt.gensalt(10)))) {
-            throw new BookingException("This account no longer exists.");
+            throw new BookingException("Sorry, we could not find this account. It may have been removed.");
         }
     }
 
     /** Deactivate (cannot log in) or reactivate. An administrator cannot deactivate themself. */
     public void setActive(long actingAdminId, long userId, boolean active) throws BookingException, SQLException {
         if (!active && userId == actingAdminId) {
-            throw new BookingException("You cannot deactivate your own account.");
+            throw new BookingException("You cannot deactivate your own account. Ask another administrator if needed.");
         }
         if (!dao.setStatus(userId, active ? User.STATUS_ACTIVE : "Inactive")) {
-            throw new BookingException("This account no longer exists.");
+            throw new BookingException("Sorry, we could not find this account. It may have been removed.");
         }
     }
 }

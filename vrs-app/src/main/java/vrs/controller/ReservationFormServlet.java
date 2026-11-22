@@ -50,7 +50,7 @@ public class ReservationFormServlet extends HttpServlet {
             }
             SlotRequest slot = slotFrom(req, v);
             if (!slot.isValid() || !availability.dayView(v.getId(), slot.getDate(), slot).isAvailable()) {
-                Flash.error(req, "That time is not available any more. Please check availability again.");
+                Flash.error(req, "Sorry, that time was just taken. Please check availability again and pick another time.");
                 res.sendRedirect(detailUrl(req, v, slot));
                 return;
             }
@@ -81,7 +81,7 @@ public class ReservationFormServlet extends HttpServlet {
                 }
                 if (!errors.isEmpty()) {
                     show(req, res, v, slot, "details", activity, purpose, errors,
-                         "Your request was not submitted. Please correct the highlighted field" + (errors.size() > 1 ? "s." : "."));
+                         "Almost there. Please check the highlighted field" + (errors.size() > 1 ? "s" : "") + " and try again.");
                 } else {
                     show(req, res, v, slot, "review", activity, purpose, Map.of(), null);
                 }
@@ -90,14 +90,14 @@ public class ReservationFormServlet extends HttpServlet {
             if ("submit".equals(step)) {
                 try {
                     long id = reservations.submit(user.getId(), v.getId(), slot, activity, purpose);
-                    Flash.success(req, "Request #" + id + " submitted. Status: Pending. You will see the administrator's decision here.");
+                    Flash.success(req, "Request #" + id + " is sent! It is Pending for now, and the administrator's decision will show up here.");
                     res.sendRedirect(req.getContextPath() + "/my-reservations?highlight=" + id);
                 } catch (BookingException e) {
                     show(req, res, v, slot, "details", activity, purpose, e.getFieldErrors(), e.getMessage());
                 } catch (SQLException e) {
                     LOG.log(Level.SEVERE, "Could not save reservation", e);
                     show(req, res, v, slot, "details", activity, purpose, Map.of(),
-                         "Your request could not be saved because of a system problem. Nothing was saved. Please try again.");
+                         "Sorry, something went wrong on our side. Nothing was saved, so please try again.");
                 }
                 return;
             }

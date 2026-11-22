@@ -8,16 +8,25 @@
 (function () {
   "use strict";
 
+  // Pop-up messages ("toasts"): white card, coloured edge, bold first sentence, close button and a
+  // progress bar. They close by themselves; errors stay longer. Hover or keyboard focus pauses the timer.
   const TOAST_STYLE = {
-    success: { cls: "text-bg-success", icon: "bi-check-circle-fill" },
-    danger: { cls: "text-bg-danger", icon: "bi-exclamation-octagon-fill" },
-    warning: { cls: "text-bg-warning", icon: "bi-exclamation-triangle-fill" },
-    info: { cls: "text-bg-primary", icon: "bi-info-circle-fill" },
+    success: { title: "Done", icon: "bi-check-circle-fill", ms: 5000 },
+    info: { title: "Good to know", icon: "bi-info-circle-fill", ms: 5000 },
+    warning: { title: "Please check", icon: "bi-exclamation-triangle-fill", ms: 7000 },
+    danger: { title: "Something went wrong", icon: "bi-exclamation-octagon-fill", ms: 8000 },
   };
+
+  /** Splits "First sentence. The rest" into a bold title and a detail line. */
+  function splitMessage(text, fallbackTitle) {
+    const m = /^(.+?[.!?])\s+([\s\S]+)$/.exec((text || "").trim());
+    return m ? [m[1], m[2]] : [text || fallbackTitle, ""];
+  }
 
   /** Shows a toast. The text is inserted as text, never as HTML. */
   function toast(text, type) {
-    const style = TOAST_STYLE[type] || TOAST_STYLE.success;
+    const kind = TOAST_STYLE[type] ? type : "success";
+    const style = TOAST_STYLE[kind];
     let box = document.querySelector(".toast-container");
     if (!box) {
       box = document.createElement("div");
@@ -25,17 +34,25 @@
       document.body.appendChild(box);
     }
     const el = document.createElement("div");
-    el.className = `toast vrs-toast align-items-center ${style.cls}`;
-    el.setAttribute("role", type === "danger" ? "alert" : "status");
-    el.setAttribute("aria-live", type === "danger" ? "assertive" : "polite");
+    el.className = `toast vrs-toast vrs-toast-${kind}`;
+    el.setAttribute("role", kind === "danger" ? "alert" : "status");
+    el.setAttribute("aria-live", kind === "danger" ? "assertive" : "polite");
     el.setAttribute("aria-atomic", "true");
+    el.style.setProperty("--toast-ms", `${style.ms}ms`);
     el.innerHTML =
-      `<div class="d-flex"><div class="toast-body"><i class="bi ${style.icon}" aria-hidden="true"></i><div></div></div>` +
-      `<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button></div>`;
-    el.querySelector(".toast-body div").textContent = text;
+      `<div class="toast-body"><span class="toast-icon"><i class="bi ${style.icon}" aria-hidden="true"></i></span>` +
+      `<div class="toast-text"><strong></strong><span></span></div>` +
+      `<button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close message"></button></div>` +
+      `<div class="toast-progress" aria-hidden="true"><span></span></div>`;
+    const [title, detail] = splitMessage(text, style.title);
+    el.querySelector(".toast-text strong").textContent = title;
+    el.querySelector(".toast-text span").textContent = detail;
     box.appendChild(el);
+    const t = new bootstrap.Toast(el, { autohide: false });
+    // the progress bar's CSS animation is the timer: when it ends, the toast closes
+    el.querySelector(".toast-progress span").addEventListener("animationend", () => t.hide());
     el.addEventListener("hidden.bs.toast", () => el.remove());
-    new bootstrap.Toast(el, { delay: 6000 }).show();
+    t.show();
   }
 
   function wireForms() {

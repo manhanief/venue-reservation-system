@@ -50,6 +50,12 @@ rounded corners (14 px cards, 10 px buttons and fields), soft shadows and the fr
 Rejected = danger (red), Cancelled = secondary (grey), drawn as soft tints with dark text. Each badge also has an icon,
 so colour is not the only cue. Active/Inactive and role badges use the same tints.
 
+**Pop-up messages (toasts):** a white card at the top right (full width on phones) with a coloured edge and icon
+(green success, blue info, yellow warning, red error), a bold first sentence, a short friendly detail line, a close (×)
+button and a thin progress bar. They close by themselves: success and info after 5 seconds, errors after 8 seconds.
+Hovering or focusing the message pauses the timer. Wording style: say what happened in plain words first
+("Request #13 is sent!", "Sorry, that time was just taken."), then what it means or what to do next.
+
 **Tables on phones:** below 768 px every table (classes `vrs-table table-stack`) turns into stacked cards: one card per row,
 the column name on the left (`data-label` on each cell) and the value on the right, action buttons at the bottom. Sortable
 columns become a row of "Sort by" chips. On larger screens the tables are unchanged.
@@ -77,7 +83,7 @@ Each screen can show several states for review and screenshots:
 | Two-panel card | Left: what VRS does (hidden on phones). Right: the form |
 | Email + password | Icons, `required`, email regex, show/hide password button |
 | Inline validation | `is-invalid` + message under each field (state `client`) |
-| Server alerts | "Invalid email or password" (`invalid`), inactive account (`inactive`), "Session expired" (`expired`), "You have logged out" (`loggedout`) |
+| Server alerts | "Email or password is not right" (`invalid`), "Your account is inactive" (`inactive`), "Your session ended" (`expired`), "You are logged out" (`loggedout`) |
 | Note | "Inactive accounts cannot log in" + 15-minute session timeout |
 
 ### 5.2a Venues (applicant home): `venues.html`

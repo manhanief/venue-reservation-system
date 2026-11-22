@@ -56,7 +56,7 @@ public class AdminVenuesServlet extends HttpServlet {
                     VenueAdminService.Form f = venueForm(req);
                     try {
                         String code = venues.save(f);
-                        Flash.success(req, "Venue " + code + (f.isEdit() ? " updated." : " added.") + " Changes are visible to applicants now.");
+                        Flash.success(req, "Venue " + code + (f.isEdit() ? " is updated." : " is added.") + " Applicants can see it right away.");
                     } catch (BookingException e) {
                         req.setAttribute("venueForm", f);
                         req.setAttribute("venueErrors", e.getFieldErrors());
@@ -73,8 +73,8 @@ public class AdminVenuesServlet extends HttpServlet {
                     if (id == null) throw new BookingException("This venue no longer exists.");
                     boolean on = "reactivate".equals(action);
                     venues.setActive(id, on);
-                    Flash.success(req, on ? "Venue reactivated. Applicants can book it again."
-                                          : "Venue deactivated. It no longer appears in venue search and cannot be booked.");
+                    Flash.success(req, on ? "Venue is active again. Applicants can book it now."
+                                          : "Venue is deactivated. It is hidden from search and cannot be booked.");
                     break;
                 }
                 case "saveBlocked": {
@@ -82,7 +82,7 @@ public class AdminVenuesServlet extends HttpServlet {
                             req.getParameter("start"), req.getParameter("end"), Validator.clean(req.getParameter("reason"), 255));
                     try {
                         blocked.save(admin.getId(), f);
-                        Flash.success(req, "Blocked period " + (f.isEdit() ? "updated." : "added.") + " The venue cannot be booked during that time.");
+                        Flash.success(req, "Blocked period " + (f.isEdit() ? "is updated." : "is added.") + " No one can book the venue during that time.");
                     } catch (BookingException e) {
                         req.setAttribute("blockedForm", f);
                         req.setAttribute("blockedErrors", e.getFieldErrors());
@@ -97,7 +97,7 @@ public class AdminVenuesServlet extends HttpServlet {
                     Integer id = Validator.toInt(req.getParameter("blockedId"));
                     if (id == null) throw new BookingException("This blocked period no longer exists.");
                     blocked.delete(id);
-                    Flash.success(req, "Blocked period #" + id + " deleted. The time is bookable again.");
+                    Flash.success(req, "Blocked period #" + id + " is removed. That time can be booked again.");
                     break;
                 }
                 default:
@@ -107,7 +107,7 @@ public class AdminVenuesServlet extends HttpServlet {
             Flash.error(req, e.getMessage());
         } catch (SQLException e) {
             LOG.log(Level.SEVERE, "Admin venues action " + action + " failed", e);
-            Flash.error(req, "The change could not be saved because of a system problem. Nothing was changed. Please try again.");
+            Flash.error(req, "Sorry, something went wrong on our side. Nothing was changed, so please try again.");
         }
         res.sendRedirect(req.getContextPath() + "/admin/venues" + ("blocked".equals(tab) ? "?tab=blocked" : ""));
     }

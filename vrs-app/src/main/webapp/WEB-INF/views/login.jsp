@@ -14,61 +14,61 @@
     <div class="vrs-card auth-card">
       <div class="row g-0">
         <div class="col-lg-5 auth-side d-none d-lg-block">
-          <p class="small-caps text-white-50 mb-2">Campus venue booking</p>
-          <h2>Book lecture halls, seminar rooms and labs in one place.</h2>
+          <p class="small-caps text-white-50 mb-2">Venue Reservation System</p>
+          <h2>Welcome back</h2>
           <div class="feature">
             <i class="bi bi-search" aria-hidden="true"></i>
-            <div><strong>Find a venue</strong><p>Search active venues by keyword, capacity and date.</p></div>
+            <div><strong>Find a venue</strong></div>
           </div>
           <div class="feature">
             <i class="bi bi-calendar2-check" aria-hidden="true"></i>
-            <div><strong>Check availability first</strong><p>See approved bookings and blocked periods before you request.</p></div>
+            <div><strong>Check availability first</strong></div>
           </div>
           <div class="feature">
             <i class="bi bi-bell" aria-hidden="true"></i>
-            <div><strong>Track every request</strong><p>Follow Pending, Approved, Rejected and Cancelled status with admin remarks.</p></div>
+            <div><strong>Track every request</strong></div>
           </div>
         </div>
 
         <div class="col-lg-7 auth-form">
-          <h1 class="h3 fw-bold mb-1">Welcome back</h1>
-          <p class="text-muted-2 mb-4">Log in with your campus email. Applicants and administrators use the same page; you will land on the right home page for your role.</p>
+          <h1 class="h3 fw-bold mb-1">Login</h1>
+          <p class="text-muted-2 mb-4">Enter your email and password to log in.</p>
 
           <c:choose>
             <c:when test="${alert == 'invalid'}">
               <div class="alert alert-danger d-flex gap-2 align-items-start" role="alert">
                 <i class="bi bi-exclamation-octagon-fill mt-1" aria-hidden="true"></i>
-                <div><strong>Invalid email or password.</strong> Please check your details and try again.</div>
+                <div><strong>Email or password is not right.</strong> Please check both and try again.</div>
               </div>
             </c:when>
             <c:when test="${alert == 'inactive'}">
               <div class="alert alert-warning d-flex gap-2 align-items-start" role="alert">
                 <i class="bi bi-person-lock mt-1" aria-hidden="true"></i>
-                <div><strong>This account is inactive.</strong> Inactive accounts cannot log in. Please contact the VRS administrator.</div>
+                <div><strong>Your account is inactive.</strong> Please ask the VRS administrator to reactivate it.</div>
               </div>
             </c:when>
             <c:when test="${alert == 'dberror'}">
               <div class="alert alert-danger d-flex gap-2 align-items-start" role="alert">
                 <i class="bi bi-database-exclamation mt-1" aria-hidden="true"></i>
-                <div><strong>We could not log you in right now.</strong> Please try again in a moment.</div>
+                <div><strong>Sorry, we cannot log you in right now.</strong> Please try again in a moment.</div>
               </div>
             </c:when>
             <c:when test="${notice == 'expired'}">
               <div class="alert alert-info d-flex gap-2 align-items-start" role="status">
                 <i class="bi bi-clock-history mt-1" aria-hidden="true"></i>
-                <div><strong>Your session has expired</strong> after 15 minutes of inactivity. Please log in again.</div>
+                <div><strong>Your session ended</strong> after 15 minutes without activity, to keep your account safe. Please log in again.</div>
               </div>
             </c:when>
             <c:when test="${notice == 'changed'}">
               <div class="alert alert-warning d-flex gap-2 align-items-start" role="status">
                 <i class="bi bi-person-exclamation mt-1" aria-hidden="true"></i>
-                <div><strong>Your account was changed by an administrator.</strong> Please log in again. Inactive accounts cannot log in.</div>
+                <div><strong>An administrator updated your account.</strong> Please log in again to continue.</div>
               </div>
             </c:when>
             <c:when test="${notice == 'loggedout'}">
               <div class="alert alert-success d-flex gap-2 align-items-start" role="status">
                 <i class="bi bi-check-circle-fill mt-1" aria-hidden="true"></i>
-                <div>You have logged out successfully.</div>
+                <div><strong>You are logged out.</strong> See you next time!</div>
               </div>
             </c:when>
           </c:choose>
@@ -109,14 +109,6 @@
             </button>
           </form>
 
-          <div class="auth-tip">
-            <i class="bi bi-info-circle" aria-hidden="true"></i>
-            <div>
-              <strong class="text-body">Inactive accounts cannot log in.</strong>
-              If your account has been deactivated, contact the VRS administrator.
-              For your security, you are logged out after 15 minutes of inactivity.
-            </div>
-          </div>
         </div>
       </div>
     </div>

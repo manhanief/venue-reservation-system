@@ -421,9 +421,40 @@ th.sortable[aria-sort="ascending"] .sort-icon, th.sortable[aria-sort="descending
 
 /* ---------- Toasts --------------------------------------------------- */
 .toast-container { z-index: 1090; }
-.vrs-toast { border: 0; border-radius: var(--vrs-radius-sm); box-shadow: var(--vrs-shadow-lg); min-width: 300px; }
-.vrs-toast .toast-body { display: flex; gap: 0.6rem; align-items: flex-start; }
-.vrs-toast .toast-body i { font-size: 1.15rem; }
+/* Pop-up message: white card, coloured edge + icon, bold first line, close button, shrinking progress bar.
+   The bar's animation is the timer (app.js closes the toast on animationend); hover or focus pauses it. */
+.vrs-toast {
+  --toast-accent: var(--vrs-approved-dot); --toast-soft: var(--vrs-approved-bg); --toast-ink: var(--vrs-approved-fg);
+  width: 360px; max-width: calc(100vw - 2rem); overflow: hidden;
+  background: var(--vrs-surface); color: var(--vrs-text);
+  border: 1px solid var(--vrs-border); border-left: 4px solid var(--toast-accent);
+  border-radius: var(--vrs-radius-sm); box-shadow: var(--vrs-shadow-lg);
+}
+.vrs-toast-info    { --toast-accent: var(--vrs-primary);       --toast-soft: var(--vrs-primary-soft); --toast-ink: var(--vrs-primary-ink); }
+.vrs-toast-warning { --toast-accent: var(--vrs-pending-dot);   --toast-soft: var(--vrs-pending-bg);   --toast-ink: var(--vrs-pending-fg); }
+.vrs-toast-danger  { --toast-accent: var(--vrs-rejected-dot);  --toast-soft: var(--vrs-rejected-bg);  --toast-ink: var(--vrs-rejected-fg); }
+.vrs-toast .toast-body { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.9rem 0.9rem 0.85rem 1rem; }
+.vrs-toast .toast-icon {
+  width: 32px; height: 32px; flex: 0 0 32px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--toast-soft); color: var(--toast-ink); font-size: 1rem;
+}
+.vrs-toast .toast-text { flex: 1; min-width: 0; font-size: 0.88rem; line-height: 1.4; color: var(--vrs-muted); padding-top: 0.15rem; }
+.vrs-toast .toast-text strong { display: block; color: var(--vrs-text); font-size: 0.92rem; font-weight: 700; margin-bottom: 0.1rem; }
+.vrs-toast .btn-close { flex: 0 0 auto; font-size: 0.7rem; margin-top: 0.2rem; opacity: 0.55; }
+.vrs-toast .btn-close:hover { opacity: 0.9; }
+.vrs-toast .toast-progress { height: 3px; background: var(--toast-soft); }
+.vrs-toast .toast-progress > span {
+  display: block; height: 100%; background: var(--toast-accent); transform-origin: left;
+  animation: vrs-toast-timer var(--toast-ms, 5000ms) linear forwards;
+}
+.vrs-toast:hover .toast-progress > span, .vrs-toast:focus-within .toast-progress > span { animation-play-state: paused; }
+@keyframes vrs-toast-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.is-shot .vrs-toast .toast-progress > span { animation: none; }   /* mockup screenshots: keep the toast open */
+@media (max-width: 575.98px) {
+  .toast-container { left: 0; right: 0; padding: 0.75rem !important; }
+  .vrs-toast { width: 100%; max-width: none; }
+}
 
 /* ---------- Mockup-only state switcher (hidden with ?shot=1 and in print) */
 .mockup-switcher { position: fixed; left: 1rem; bottom: 1rem; z-index: 1080; }

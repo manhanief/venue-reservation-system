@@ -5,8 +5,5 @@
       <span class="brand-mark"><i class="bi bi-building-check" aria-hidden="true"></i></span>
       <span class="brand-name">VRS<span class="brand-sub">Venue Reservation System</span></span>
     </a>
-    <span class="navbar-text small d-none d-sm-inline">
-      <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Secure sign-in for applicants and administrators
-    </span>
   </div>
 </nav>

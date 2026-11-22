@@ -62,10 +62,10 @@ public class AdminRequestsServlet extends HttpServlet {
             }
             if ("approve".equals(action)) {
                 Reservation r = review.approve(admin.getId(), id, remarks);
-                Flash.success(req, "Request #" + id + " approved. " + r.getActivityName() + " is now booked.");
+                Flash.success(req, "Request #" + id + " is approved. " + r.getActivityName() + " is now booked.");
             } else if ("reject".equals(action)) {
                 review.reject(admin.getId(), id, remarks);
-                Flash.success(req, "Request #" + id + " rejected. Your remarks were sent to the applicant.");
+                Flash.success(req, "Request #" + id + " is rejected. The applicant will see your remarks.");
             } else {
                 throw new BookingException("Unknown action.");
             }
@@ -80,7 +80,7 @@ public class AdminRequestsServlet extends HttpServlet {
             res.sendRedirect(req.getContextPath() + "/admin/requests" + (id == null ? "" : "?id=" + id));
         } catch (SQLException e) {
             LOG.log(Level.SEVERE, "Decision on request " + id + " failed", e);
-            Flash.error(req, "The decision could not be saved because of a system problem. Nothing was changed. Please try again.");
+            Flash.error(req, "Sorry, something went wrong on our side. Nothing was changed, so please try again.");
             res.sendRedirect(req.getContextPath() + "/admin/requests" + (id == null ? "" : "?id=" + id));
         }
     }

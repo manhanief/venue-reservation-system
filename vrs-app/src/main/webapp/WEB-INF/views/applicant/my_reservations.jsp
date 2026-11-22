@@ -22,7 +22,6 @@
         </ol>
       </nav>
       <h1>My Reservations</h1>
-      <p class="lead-sm">Track your requests, read admin remarks, and cancel upcoming bookings you no longer need.</p>
     </div>
     <a href="${ctx}/venues" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>New reservation</a>
   </div>
@@ -160,8 +159,6 @@
       </c:choose>
     </section>
 
-    <p class="small text-muted-2 mt-3"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>
-      You can cancel only your own <strong>upcoming</strong> reservations that are <strong>Pending</strong> or <strong>Approved</strong>. A reason is required.</p>
   </div>
 </main>
 

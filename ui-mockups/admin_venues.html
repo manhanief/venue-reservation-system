@@ -313,7 +313,7 @@
   </div>
 </div>
 
-<template data-toast-state="saved" data-toast-type="success"><strong>Venue MR-L1 updated.</strong><br>Changes are visible to applicants now.</template>
+<template data-toast-state="saved" data-toast-type="success"><strong>Venue MR-L1 is updated.</strong><br>Applicants can see it right away.</template>
 
 <!-- JSP: include /WEB-INF/jspf/footer.jspf -->
 <footer class="vrs-footer">
@@ -419,7 +419,7 @@
       if (t) return fillVenue(t.dataset.mode, t.dataset.code);
       if (VRS.state === "venueedit") {           // pre-filled Edit of MR-L1, code changed to an existing one
         fillVenue("edit", "MR-L1"); $("vmCode").value = "BS-201";
-        serverError("<strong>The venue was not saved.</strong> Venue code <strong>BS-201</strong> already exists.", $("vmCode"), "Venue code already exists. Choose a different code.");
+        serverError("<strong>Not saved yet.</strong> The venue code <strong>BS-201</strong> is already used, so please choose another one.", $("vmCode"), "Venue code already exists. Choose a different code.");
       }
       if (VRS.state === "venueadd") {
         fillVenue("add");
@@ -433,13 +433,13 @@
       $("vmServerError").classList.add("d-none");
       if (VENUES.some((v) => v.code === code && v !== editing)) {   // UNIQUE(venue_code), checked by the server
         vf.classList.remove("was-validated");
-        return serverError(`<strong>The venue was not saved.</strong> Venue code <strong>${esc(code)}</strong> already exists.`, $("vmCode"), "Venue code already exists. Choose a different code.");
+        return serverError(`<strong>Not saved yet.</strong> The venue code <strong>${esc(code)}</strong> is already used, so please choose another one.`, $("vmCode"), "Venue code already exists. Choose a different code.");
       }
       const data = { code, name: $("vmName").value.trim(), loc: $("vmLoc").value.trim(), cap: Number($("vmCap").value),
                      fac: $("vmFac").value.trim(), desc: $("vmDesc").value.trim(), active: $("vmActive").checked };
       if (editing) Object.assign(editing, data); else { VENUES.push(data); VENUES.sort((a, b) => a.code.localeCompare(b.code)); }
       bootstrap.Modal.getOrCreateInstance($("venueModal")).hide();
-      VRS.toast(`<strong>Venue ${esc(code)} ${editing ? "updated" : "added"}.</strong><br>Changes are visible to applicants now.`, "success");
+      VRS.toast(`<strong>Venue ${esc(code)} is ${editing ? "updated" : "added"}.</strong><br>Applicants can see it right away.`, "success");
       document.querySelector("#tabVenues .count").textContent = VENUES.length;
       renderVenues();
     };
@@ -457,13 +457,13 @@
     VRS.handlers.deactivate = function () {
       deact.active = false;
       bootstrap.Modal.getOrCreateInstance($("deactivateModal")).hide();
-      VRS.toast(`<strong>${esc(deact.name)} deactivated.</strong><br>It no longer appears in venue search.`, "success");
+      VRS.toast(`<strong>Venue is deactivated.</strong><br>${esc(deact.name)} is hidden from search and cannot be booked.`, "success");
       renderVenues();
     };
     $("venueBody").addEventListener("click", (ev) => {
       const b = ev.target.closest('[data-action="reactivate"]'); if (!b) return;
       const v = VENUES.find((x) => x.code === b.dataset.code); v.active = true;
-      VRS.toast(`<strong>${esc(v.name)} reactivated.</strong><br>Applicants can book it again.`, "success");
+      VRS.toast(`<strong>Venue is active again.</strong><br>Applicants can book ${esc(v.name)} now.`, "success");
       renderVenues();
     });
     $("venueSearch").addEventListener("input", renderVenues);
@@ -484,7 +484,7 @@
       }
     });
     function overlapError(r) {
-      $("bmServerText").innerHTML = `<strong>Not saved: overlaps an approved reservation.</strong><br>#${r.id} ${esc(r.act)} uses ${r.code} on ${day(r.from)}, ${tm(r.from)}&ndash;${tm(r.to)}. Choose another time, or cancel that booking first.`;
+      $("bmServerText").innerHTML = `<strong>Not saved yet. This time overlaps an approved reservation.</strong><br>#${r.id} ${esc(r.act)} uses ${r.code} on ${day(r.from)}, ${tm(r.from)}&ndash;${tm(r.to)}. Choose another time, or cancel that booking first.`;
       $("bmServerError").classList.remove("d-none");
       $("bmFrom").classList.add("is-invalid"); $("bmTo").classList.add("is-invalid");
       $("bmFromFb").textContent = "Overlaps approved reservation #" + r.id + ".";
@@ -501,7 +501,7 @@
       if (editingB) Object.assign(editingB, data); else BLOCKED.push(Object.assign({ id: Math.max(...BLOCKED.map((b) => b.id)) + 1 }, data));
       BLOCKED.sort((a, b) => a.from.localeCompare(b.from));
       bootstrap.Modal.getOrCreateInstance($("blockedModal")).hide();
-      VRS.toast(`<strong>Blocked period saved.</strong><br>${code} is blocked ${day(from)}, ${tm(from)}&ndash;${tm(to)}.`, "success");
+      VRS.toast(`<strong>Blocked period is added.</strong><br>No one can book ${code} on ${day(from)}, ${tm(from)}&ndash;${tm(to)}.`, "success");
       renderBlocked();
     };
 
@@ -515,7 +515,7 @@
     VRS.handlers.delete = function () {
       BLOCKED.splice(BLOCKED.indexOf(delB), 1);
       bootstrap.Modal.getOrCreateInstance($("deleteModal")).hide();
-      VRS.toast(`<strong>Blocked period #${delB.id} deleted.</strong><br>The time is bookable again.`, "success");
+      VRS.toast(`<strong>Blocked period #${delB.id} is removed.</strong><br>That time can be booked again.`, "success");
       renderBlocked();
     };
 

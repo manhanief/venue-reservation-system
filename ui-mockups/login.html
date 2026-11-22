@@ -59,19 +59,19 @@
           <!-- Server-side messages. JSP: <c:if test="${not empty error}"> ... </c:if> -->
           <div id="alertInvalid" class="alert alert-danger d-flex gap-2 align-items-start d-none" role="alert" data-show-state="invalid">
             <i class="bi bi-exclamation-octagon-fill mt-1" aria-hidden="true"></i>
-            <div><strong>Invalid email or password.</strong> Please check your details and try again.</div>
+            <div><strong>Email or password is not right.</strong> Please check both and try again.</div>
           </div>
           <div id="alertInactive" class="alert alert-warning d-flex gap-2 align-items-start d-none" role="alert" data-show-state="inactive">
             <i class="bi bi-person-lock mt-1" aria-hidden="true"></i>
-            <div><strong>This account is inactive.</strong> Inactive accounts cannot log in. Please contact the VRS administrator.</div>
+            <div><strong>Your account is inactive.</strong> Please ask the VRS administrator to reactivate it.</div>
           </div>
           <div class="alert alert-info d-flex gap-2 align-items-start d-none" role="status" data-show-state="expired">
             <i class="bi bi-clock-history mt-1" aria-hidden="true"></i>
-            <div><strong>Your session has expired</strong> after 15 minutes of inactivity. Please log in again.</div>
+            <div><strong>Your session ended</strong> after 15 minutes without activity, to keep your account safe. Please log in again.</div>
           </div>
           <div class="alert alert-success d-flex gap-2 align-items-start d-none" role="status" data-show-state="loggedout">
             <i class="bi bi-check-circle-fill mt-1" aria-hidden="true"></i>
-            <div>You have logged out successfully.</div>
+            <div><strong>You are logged out.</strong> See you next time!</div>
           </div>
 
           <!-- JSP: action="${pageContext.request.contextPath}/login" method="post" + hidden csrfToken -->

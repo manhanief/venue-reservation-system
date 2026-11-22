@@ -29,14 +29,14 @@ Data used in the examples comes from `../csc584_database/seed.sql`. Reference "t
 | 1.3–1.4 | Single Login page for both roles: email and password. |
 | 1.5–1.6 | Client-side check (HTML5 `required`/`type=email` + JS regex). Failure shows inline errors without sending the form. |
 | 1.7–1.9 | `POST /login`: CSRF token and server-side validation. Invalid input re-displays the form with field errors. |
-| 1.10–1.11 | Email not found or BCrypt hash does not match → generic alert **"Invalid email or password"** (does not reveal which one was wrong). |
-| 1.12–1.13 | `account_status = 'Inactive'` → alert "Account inactive. Contact the administrator." Example: Siti Mariam (user 7). |
+| 1.10–1.11 | Email not found or BCrypt hash does not match → generic alert **"Email or password is not right"** (does not reveal which one was wrong). |
+| 1.12–1.13 | `account_status = 'Inactive'` → alert "Your account is inactive. Please ask the VRS administrator to reactivate it." Example: Siti Mariam (user 7). |
 | 1.14 | New session ID (prevents session fixation), store user and role, 15-minute idle timeout. |
 | 1.15–1.17 | Route by role: Applicant → Venues page; Administrator → Admin Dashboard. |
-| 1.18–1.20 | Every protected request passes the AuthFilter. Expired session → back to Login with "Session expired" (connector **A**). |
-| 1.21–1.22 | Wrong role for the URL (e.g. applicant opens `/admin/*`) → 403 "Access denied" page. |
+| 1.18–1.20 | Every protected request passes the AuthFilter. Expired session → back to Login with "Your session ended" (connector **A**). |
+| 1.21–1.22 | Wrong role for the URL (e.g. applicant opens `/admin/*`) → 403 "No access to this page". |
 | 1.23 | Request handled by Servlet → Service → DAO. |
-| 1.24–1.26 | Log out invalidates the session and clears the cookie, then shows "You have logged out". |
+| 1.24–1.26 | Log out invalidates the session and clears the cookie, then shows "You are logged out". |
 
 ## Flow 2: Applicant
 

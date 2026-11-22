@@ -101,7 +101,8 @@ The UI was redesigned in Nov 2026 to be friendlier, without changing any servlet
 | Status badges | Soft tints with dark text and an icon (Pending yellow, Approved green, Rejected red, Cancelled grey); Active/Inactive and role badges match |
 | Applicant home | "How booking works" (3 steps) above the filters; venue cards say **Check availability** |
 | Phones (< 768 px) | Every table (`vrs-table table-stack`) becomes stacked cards using `data-label` on each cell; sortable columns become "Sort by" chips; dashboard KPI cards two per row |
-| Caching | `head.jspf` links `app.css?v=N`; raise `N` after changing the stylesheet so browsers fetch the new file |
+| Pop-up messages | White toast with coloured edge, icon, bold first sentence + detail, close button and progress bar; closes by itself (success/info 5 s, errors 8 s), hover/focus pauses it. All messages use plain, friendly words (first sentence = what happened, then what to do) |
+| Caching | `head.jspf` links `app.css?v=N` (and `footer.jspf` `app.js?v=N`); raise `N` after changing the stylesheet so browsers fetch the new file |
 | Encoding | `web.xml` `<jsp-config>` reads every JSP/JSPF as UTF-8 (fixed "Â·" in the cancel modal and "â€”" for an empty phone) |
 
 The mockups in `../ui-mockups/` use the same `app.css` (keep the two files identical).
@@ -123,7 +124,7 @@ The mockups in `../ui-mockups/` use the same `app.css` (keep the two files ident
 | Overlap rule `start < other.end AND end > other.start`; only Approved bookings and blocked periods block | `ScheduleDao`, `BusySlot` |
 | Submit re-checks everything in one transaction after `SELECT ... FOR UPDATE` on the venue row | `ReservationService.submit` |
 | Cancel: own + upcoming + Pending/Approved only, reason required, row locked first | `ReservationService.cancel` |
-| Database errors roll back and show a friendly message ("Nothing was saved") | `ReservationService`, servlets |
+| Database errors roll back and show a friendly message ("Sorry, something went wrong on our side. Nothing was changed…") | `ReservationService`, servlets |
 | Post/Redirect/Get with one-time success/error toasts | `Flash`, `jspf/footer.jspf` |
 | Server-side search, sort (whitelisted columns), 10-row pages with `OFFSET ... FETCH` | `ReservationDao` |
 | Approve: one transaction locks the venue row, then the reservation row (same order as submit, so no deadlock), re-checks status, start time, capacity and overlap, then updates status + inserts the decision | `RequestReviewService.approve` |
@@ -161,3 +162,5 @@ The mockups in `../ui-mockups/` use the same `app.css` (keep the two files ident
   - Plus a headless-browser check that Edit / Add / Deactivate / Delete buttons fill their modals correctly.
 - UI redesign (18 Nov 2026): every applicant and admin page, the error page and the modals checked in a browser at 1440 px
   and 375 px (no sideways page scroll, every table fits at 1440 px, stacked cards on phones); `mvn test` passed.
+- Pop-up messages (20 Nov 2026): a real error toast from the server (cancelling Rejected #3 is refused, no data changed),
+  timing measured in the browser (success 5.2 s, error 8.2 s, 2 s pause gives 7.2 s), desktop and 375 px layout; `mvn test` passed.

@@ -54,8 +54,8 @@ public class AdminUsersServlet extends HttpServlet {
                             Validator.clean(req.getParameter("phone"), 20), req.getParameter("role"), req.getParameter("active") != null);
                     try {
                         users.save(admin.getId(), f, req.getParameter("password"), req.getParameter("confirmPassword"));
-                        Flash.success(req, f.isEdit() ? "Account " + f.email().trim().toLowerCase() + " updated."
-                                : "Account " + f.email().trim().toLowerCase() + " created. Give the user their first password securely.");
+                        Flash.success(req, f.isEdit() ? "Account " + f.email().trim().toLowerCase() + " is updated."
+                                : "Account " + f.email().trim().toLowerCase() + " is created. Please share the first password with them privately.");
                     } catch (BookingException e) {
                         req.setAttribute("userForm", f);
                         req.setAttribute("userErrors", e.getFieldErrors());
@@ -70,7 +70,7 @@ public class AdminUsersServlet extends HttpServlet {
                     if (id == null) throw new BookingException("This account no longer exists.");
                     try {
                         users.resetPassword(id, req.getParameter("password"), req.getParameter("confirmPassword"));
-                        Flash.success(req, "Password changed. The user can log in with the new password now.");
+                        Flash.success(req, "Password is changed. They can log in with the new password now.");
                     } catch (BookingException e) {
                         req.setAttribute("resetUserId", id);
                         req.setAttribute("resetError", e.getFieldErrors().getOrDefault("password", e.getMessage()));
@@ -85,8 +85,8 @@ public class AdminUsersServlet extends HttpServlet {
                     if (id == null) throw new BookingException("This account no longer exists.");
                     boolean on = "reactivate".equals(action);
                     users.setActive(admin.getId(), id, on);
-                    Flash.success(req, on ? "Account reactivated. The user can log in again."
-                                          : "Account deactivated. The user can no longer log in.");
+                    Flash.success(req, on ? "Account is active again. They can log in now."
+                                          : "Account is deactivated. They cannot log in any more.");
                     break;
                 }
                 default:
@@ -96,7 +96,7 @@ public class AdminUsersServlet extends HttpServlet {
             Flash.error(req, e.getMessage());
         } catch (SQLException e) {
             LOG.log(Level.SEVERE, "Admin users action " + action + " failed", e);
-            Flash.error(req, "The change could not be saved because of a system problem. Nothing was changed. Please try again.");
+            Flash.error(req, "Sorry, something went wrong on our side. Nothing was changed, so please try again.");
         }
         res.sendRedirect(req.getContextPath() + "/admin/users");
     }

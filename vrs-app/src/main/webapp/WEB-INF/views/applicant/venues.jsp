@@ -21,7 +21,6 @@
         </ol>
       </nav>
       <h1>Find a venue</h1>
-      <p class="lead-sm">Search active venues, then open one to check availability for your time slot.</p>
     </div>
     <a href="${ctx}/my-reservations" class="btn btn-outline-primary btn-sm">
       <i class="bi bi-calendar-check me-1" aria-hidden="true"></i>My Reservations
@@ -32,12 +31,6 @@
 
 <main class="py-4">
   <div class="container">
-
-    <ol class="how-steps mb-4" aria-label="How booking works">
-      <li><span class="n" aria-hidden="true">1</span><div><strong>Find a venue</strong><span>Filter by keyword, size and date.</span></div></li>
-      <li><span class="n" aria-hidden="true">2</span><div><strong>Check availability</strong><span>See the day's schedule and pick a free slot.</span></div></li>
-      <li><span class="n" aria-hidden="true">3</span><div><strong>Send your request</strong><span>An administrator approves or rejects it.</span></div></li>
-    </ol>
 
     <section class="vrs-card filter-card mb-4" aria-labelledby="filterTitle">
       <h2 id="filterTitle" class="visually-hidden">Search filters</h2>

@@ -31,7 +31,7 @@ public class RequestReviewService {
     public Reservation approve(long adminId, long reservationId, String remarks) throws BookingException, SQLException {
         String r = remarks == null ? "" : remarks.trim();
         if (r.length() > 255) {
-            throw new BookingException("Remarks must be 255 characters or fewer.");
+            throw new BookingException("Remarks can be up to 255 characters.");
         }
         // Read the venue id first (no lock), so the locks below are always taken in the same order:
         // venue row, then reservation row. The same order as submit, which avoids deadlocks.
@@ -47,21 +47,21 @@ public class RequestReviewService {
 
                 checkStillPending(res);
                 if (!venue.isActive()) {
-                    throw new BookingException("Cannot approve #" + reservationId + ": " + venue.getCode() + " is inactive.");
+                    throw new BookingException("Request #" + reservationId + " cannot be approved because venue " + venue.getCode() + " is inactive.");
                 }
                 if (!res.getStart().isAfter(AppClock.now())) {
-                    throw new BookingException("Cannot approve #" + reservationId + ": its start time has already passed.");
+                    throw new BookingException("Request #" + reservationId + " cannot be approved because its start time has already passed.");
                 }
                 if (res.getExpectedAttendees() > venue.getCapacity()) {
-                    throw new BookingException("Cannot approve #" + reservationId + ": " + res.getExpectedAttendees()
-                            + " attendees exceed the capacity of " + venue.getCode() + " (" + venue.getCapacity() + ").");
+                    throw new BookingException("Request #" + reservationId + " cannot be approved. " + res.getExpectedAttendees()
+                            + " people is more than " + venue.getCode() + " holds (" + venue.getCapacity() + ").");
                 }
                 List<BusySlot> clash = scheduleDao.findBusyForVenueDetailed(c, res.getVenueId(), res.getStart(), res.getEnd());
                 if (!clash.isEmpty()) {
                     BusySlot b = clash.get(0);
-                    throw new BookingException("Cannot approve #" + reservationId + ": it overlaps "
+                    throw new BookingException("Request #" + reservationId + " cannot be approved. It overlaps "
                             + (b.isBlocked() ? "blocked period \"" + b.getLabel() + "\"" : "approved reservation " + b.getLabel())
-                            + " (" + b.getTimeRange() + "). The request stays Pending.");
+                            + " (" + b.getTimeRange() + "), so it stays Pending.");
                 }
                 LocalDateTime now = AppClock.now();
                 reservationDao.updateStatus(c, reservationId, Reservation.APPROVED);
@@ -79,7 +79,7 @@ public class RequestReviewService {
     public Reservation reject(long adminId, long reservationId, String remarks) throws BookingException, SQLException {
         String r = remarks == null ? "" : remarks.trim();
         if (r.length() < 5 || r.length() > 255) {
-            throw new BookingException("Remarks are required when rejecting a request (5 to 255 characters).");
+            throw new BookingException("Please add a short remark so the applicant knows why (5 to 255 characters).");
         }
         try (Connection c = ConnectionFactory.getConnection()) {
             c.setAutoCommit(false);
@@ -101,7 +101,7 @@ public class RequestReviewService {
     private static void checkStillPending(Reservation res) throws BookingException {
         if (!Reservation.PENDING.equals(res.getStatus())) {
             throw new BookingException("Request #" + res.getId() + " is already " + res.getStatus()
-                    + " (it may have been cancelled or decided by another administrator).");
+                    + ". Someone else may have cancelled or decided it just now.");
         }
     }
 }
