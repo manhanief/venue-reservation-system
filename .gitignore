@@ -13,3 +13,6 @@ vrs-app/.tomcat/
 # Editors
 .idea/
 *.iml
+
+# Claude Code plugin state
+.omc/

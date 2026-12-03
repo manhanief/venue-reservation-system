@@ -41,6 +41,8 @@ db.password=ChangeMe_Vrs1
 
 ## 2. Run it
 
+New to Java, Tomcat or Oracle? Follow the step-by-step [Setup Guide](../SETUP_GUIDE.md) (Windows and macOS).
+
 ### In VS Code (Windows or macOS)
 
 1. Install a JDK 17 or newer, and Apache Tomcat **10.1** (unzip it anywhere).
