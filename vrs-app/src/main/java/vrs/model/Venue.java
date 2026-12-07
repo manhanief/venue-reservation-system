@@ -15,11 +15,11 @@ public class Venue {
     private String description;
     private boolean active;
 
-    /** Upcoming Pending requests for this venue (admin venue list). */
-    private int pendingUpcoming;
+    /** Upcoming Approved bookings of this venue (admin venue list). */
+    private int upcomingBookings;
 
-    public int getPendingUpcoming() { return pendingUpcoming; }
-    public void setPendingUpcoming(int pendingUpcoming) { this.pendingUpcoming = pendingUpcoming; }
+    public int getUpcomingBookings() { return upcomingBookings; }
+    public void setUpcomingBookings(int upcomingBookings) { this.upcomingBookings = upcomingBookings; }
 
     /** JSON used by the Edit button to pre-fill the venue modal (all values escaped by vrs.util.Json). */
     public String getEditJson() {
@@ -32,7 +32,7 @@ public class Venue {
     /** JSON for the Deactivate confirm modal. */
     public String getDeactivateJson() {
         return vrs.util.Json.object("venueId", String.valueOf(id), "text:vname", name, "text:vcode", code,
-                "text:vpending", String.valueOf(pendingUpcoming));
+                "text:vbookings", String.valueOf(upcomingBookings));
     }
 
     /** Approved bookings and blocked periods on the date being viewed (filled by the service). */

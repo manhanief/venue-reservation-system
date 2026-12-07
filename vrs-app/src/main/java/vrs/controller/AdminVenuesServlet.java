@@ -18,7 +18,6 @@ import vrs.model.AuthUser;
 import vrs.service.BlockedPeriodService;
 import vrs.service.BookingException;
 import vrs.service.VenueAdminService;
-import vrs.util.AdminNav;
 import vrs.util.AppClock;
 import vrs.util.Flash;
 import vrs.util.Validator;
@@ -127,7 +126,6 @@ public class AdminVenuesServlet extends HttpServlet {
         boolean asc = !"desc".equals(req.getParameter("dir"));
         boolean showPast = "1".equals(req.getParameter("past"));
         try {
-            AdminNav.put(req);
             req.setAttribute("venues", venueDao.findAll("venues".equals(tab) ? q : null, sort, asc, AppClock.now()));
             req.setAttribute("allVenues", venueDao.findAll(null, "code", true, AppClock.now()));
             req.setAttribute("blocked", blockedDao.findAll(!showPast, AppClock.now()));

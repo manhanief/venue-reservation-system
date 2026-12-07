@@ -58,7 +58,7 @@ public class VenueListServlet extends HttpServlet {
         try {
             List<Venue> venues = venueService.search(keyword, minCapacity, date);
             req.setAttribute("venues", venues);
-            req.setAttribute("pendingCount", reservationDao.countByUserAndStatus(user.getId(), "Pending"));
+            req.setAttribute("upcomingCount", reservationDao.countUpcomingForUser(user.getId(), AppClock.now()));
         } catch (SQLException e) {
             throw new ServletException("Could not load venues", e);   // shown by the 500 error page
         }

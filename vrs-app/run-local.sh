@@ -37,9 +37,12 @@ if ! mvn -q -B clean package; then
   sleep 3
   mvn -q -B clean package
 fi
-cp target/vrs.war "$CATALINA_BASE/webapps/vrs.war"
-
-if ! curl -s -o /dev/null "http://localhost:$PORT/"; then
-  "$CATALINA_HOME/bin/catalina.sh" start
+# The .war stores every file with a fixed 1980 date, so Tomcat could keep old compiled JSPs and serve
+# yesterday's pages. Stop Tomcat, remove the unpacked app and the compiled-JSP cache, then deploy fresh.
+if curl -s -o /dev/null "http://localhost:$PORT/"; then
+  "$CATALINA_HOME/bin/catalina.sh" stop 10 -force >/dev/null 2>&1
 fi
+rm -rf "$CATALINA_BASE/webapps/vrs" "$CATALINA_BASE/webapps/vrs.war" "$CATALINA_BASE/work/Catalina/localhost/vrs"
+cp target/vrs.war "$CATALINA_BASE/webapps/vrs.war"
+"$CATALINA_HOME/bin/catalina.sh" start
 echo "Open http://localhost:$PORT/vrs/   (logs: .tomcat/logs/catalina.*.log)"

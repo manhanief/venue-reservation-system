@@ -26,7 +26,7 @@
           </div>
           <div class="feature">
             <i class="bi bi-bell" aria-hidden="true"></i>
-            <div><strong>Track every request</strong></div>
+            <div><strong>Track every booking</strong></div>
           </div>
         </div>
 

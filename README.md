@@ -1,8 +1,9 @@
 # Venue Reservation System (VRS)
 
 A web system for booking campus venues (lecture halls, seminar rooms, labs and halls).
-Applicants search venues, check availability and send booking requests; administrators approve or reject them,
-manage venues, block times for exams or maintenance, manage user accounts and print reports.
+Applicants search venues, check availability and book a free time, which is **approved at once**. Administrators see
+every booking, can cancel one with a reason (or book over it for a more important event), manage venues, block times
+for exams or maintenance, manage user accounts and print reports.
 
 CSC584 Enterprise Programming group project. **All people, emails and phone numbers in this project are dummy data.**
 
@@ -17,15 +18,16 @@ CSC584 Enterprise Programming group project. **All people, emails and phone numb
 
 | For applicants (students and staff) | For administrators |
 |---|---|
-| Search active venues by keyword, size and date | Dashboard with pending requests and upcoming blocks |
-| See a venue's schedule and check if a time is free | Approve or reject requests (with an automatic clash check) |
-| Send a booking request (starts as **Pending**) | Add, edit and deactivate venues |
-| Follow every request: Pending, Approved, Rejected, Cancelled | Block times (exams, maintenance) |
+| Search active venues by keyword, size and date | Dashboard with upcoming bookings, latest bookings and blocks |
+| See a venue's schedule and check if a time is free | See all upcoming bookings; cancel one with a reason the applicant sees |
+| Book a free time: it is **Approved at once** (purpose of at least 3 letters) | Book for an applicant; if the time is taken, cancel the clashing bookings in the same step |
+| Follow every booking; see "Cancelled by administrator" and the reason | Add, edit and deactivate venues; block times (exams, maintenance) |
 | Cancel your own upcoming bookings, with a reason | Create user accounts, change roles, reset passwords |
 | | Report with filters, sorting, paging and print / save as PDF |
 
 **Main rule:** two bookings clash when `new.start < existing.end AND new.end > existing.start`.
-Only **Approved** bookings and **blocked periods** take a slot; Pending requests do not.
+Only **Approved** bookings and **blocked periods** take a slot. The check runs again with the venue row locked when
+booking, so two people can never get the same time.
 
 ## Technology
 
@@ -34,7 +36,7 @@ Only **Approved** bookings and **blocked periods** take a slot; Pending requests
 | Language | Java 17 or newer |
 | Web | Jakarta Servlets 6, JSP + JSTL 3, Bootstrap 5.3 |
 | Server | Apache Tomcat 10.1 |
-| Database | Oracle Database (23ai Free / 21c XE), JDBC driver `ojdbc11` |
+| Database | Oracle Database (23ai Free / 21c XE), JDBC driver `ojdbc11`, connection pool `ucp11` (Oracle UCP) |
 | Build | Maven |
 | Design | MVC: Browser → Filter → Servlet → Service → DAO → Oracle |
 
@@ -78,6 +80,7 @@ All passwords are `Password123!`
 |---|---|
 | ![Login](ui-mockups/screenshots/5.1_login.png) | ![Venue detail](ui-mockups/screenshots/5.2b_venue_detail_conflict.png) |
 | ![My Reservations](ui-mockups/screenshots/5.4_my_reservations.png) | ![Admin dashboard](ui-mockups/screenshots/5.5a_admin_dashboard.png) |
-| ![Requests](ui-mockups/screenshots/5.5b_admin_requests_conflict.png) | ![Report](ui-mockups/screenshots/5.5c_admin_reports.png) |
+| ![Bookings](ui-mockups/screenshots/5.5b_admin_bookings.png) | ![Book for a user](ui-mockups/screenshots/5.5d_admin_book_for_user_clash.png) |
+| ![Report](ui-mockups/screenshots/5.5c_admin_reports.png) | |
 
 More screenshots, including phone sizes, are in [`ui-mockups/screenshots/`](ui-mockups/screenshots/).

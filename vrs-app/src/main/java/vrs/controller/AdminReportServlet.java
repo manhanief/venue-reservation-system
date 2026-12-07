@@ -15,7 +15,6 @@ import java.util.Set;
 import vrs.dao.ReportDao;
 import vrs.dao.VenueAdminDao;
 import vrs.model.Reservation;
-import vrs.util.AdminNav;
 import vrs.util.AppClock;
 import vrs.util.Validator;
 
@@ -62,7 +61,6 @@ public class AdminReportServlet extends HttpServlet {
         if (from != null && to != null && to.isBefore(from)) errors.put("to", "\"To\" date must be on or after the \"From\" date.");
 
         try {
-            AdminNav.put(req);
             req.setAttribute("venueOptions", venueDao.findAll(null, "code", true, AppClock.now()));
             if (errors.isEmpty()) {
                 ReportDao.Filter f = new ReportDao.Filter(venueId == null ? null : venueId.longValue(), status, from, to, q);

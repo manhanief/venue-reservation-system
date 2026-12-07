@@ -105,6 +105,11 @@
   }
 
   /* ---------- Client-side validation (HTML5 + regex) ------------------ */
+  /** Number of letters; spaces, digits and symbols do not count. */
+  function letterCount(text) {
+    return ((text || "").match(/\p{L}/gu) || []).length;
+  }
+
   function wireForms() {
     document.querySelectorAll("form.needs-validation").forEach((form) => {
       form.addEventListener("submit", (ev) => {
@@ -114,6 +119,10 @@
         // custom rules: data-min-date="YYYY-MM-DD"
         form.querySelectorAll("[data-min-date]").forEach((el) => {
           el.setCustomValidity(el.value && el.value < el.dataset.minDate ? "past" : "");
+        });
+        // data-min-letters="3": a text needs at least this many letters (e.g. Purpose)
+        form.querySelectorAll("[data-min-letters]").forEach((el) => {
+          el.setCustomValidity(el.value.trim() && letterCount(el.value) < Number(el.dataset.minLetters) ? "letters" : "");
         });
         const ok = form.checkValidity();
         form.classList.add("was-validated");

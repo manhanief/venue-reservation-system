@@ -13,7 +13,7 @@ import vrs.util.ConnectionFactory;
 
 /**
  * Reads what blocks a venue: APPROVED reservations and blocked periods.
- * Pending, Rejected and Cancelled reservations never block a slot.
+ * Cancelled (and old Pending/Rejected) reservations never block a slot.
  */
 public class ScheduleDao {
 

@@ -2,7 +2,8 @@
 -- Venue Reservation System (VRS) - dummy seed data (Oracle)
 -- Run after schema.sql, as the same user. ALL people, emails and phone
 -- numbers are fake. Every account's password is: Password123!  (BCrypt, cost 10)
--- Reference "today" for the mockups: Sunday 15 November 2026
+-- Bookings and blocked periods are dated Nov-Dec 2027 so they stay upcoming;
+-- created/cancelled/acted times stay in Nov 2026 (they already happened).
 -- =====================================================================
 
 SET DEFINE OFF
@@ -64,99 +65,104 @@ VALUES (6, 'OC-01', 'Open Court', 'Sports Complex', 150, 'Floodlights, Portable 
 -- blocked_periods: 3 upcoming blocks (none overlaps an Approved booking)
 -- ---------------------------------------------------------------------
 INSERT INTO blocked_periods (blocked_id, venue_id, start_at, end_at, reason, created_by, created_at)
-VALUES (1, 1, TIMESTAMP '2026-11-20 08:00:00', TIMESTAMP '2026-11-20 13:00:00', 'Faculty examination', 1, TIMESTAMP '2026-11-02 09:00:00');
+VALUES (1, 1, TIMESTAMP '2027-11-19 08:00:00', TIMESTAMP '2027-11-19 13:00:00', 'Faculty examination', 1, TIMESTAMP '2026-11-02 09:00:00');
 INSERT INTO blocked_periods (blocked_id, venue_id, start_at, end_at, reason, created_by, created_at)
-VALUES (2, 3, TIMESTAMP '2026-12-05 08:00:00', TIMESTAMP '2026-12-06 18:00:00', 'Convocation rehearsal', 1, TIMESTAMP '2026-11-05 10:30:00');
+VALUES (2, 3, TIMESTAMP '2027-12-04 08:00:00', TIMESTAMP '2027-12-05 18:00:00', 'Convocation rehearsal', 1, TIMESTAMP '2026-11-05 10:30:00');
 INSERT INTO blocked_periods (blocked_id, venue_id, start_at, end_at, reason, created_by, created_at)
-VALUES (3, 2, TIMESTAMP '2026-11-27 14:00:00', TIMESTAMP '2026-11-27 17:00:00', 'Air-conditioning maintenance', 2, TIMESTAMP '2026-11-10 15:00:00');
+VALUES (3, 2, TIMESTAMP '2027-11-26 14:00:00', TIMESTAMP '2027-11-26 17:00:00', 'Air-conditioning maintenance', 2, TIMESTAMP '2026-11-10 15:00:00');
 
 -- ---------------------------------------------------------------------
--- reservations: 12 rows -> 4 Pending, 4 Approved, 2 Rejected, 2 Cancelled
---   #7 (Pending) overlaps #1 (Approved) at Lecture Hall A on 25 Nov:
---      used for the admin "automatic conflict check" example.
---   #12 was Approved first and later Cancelled by the applicant.
+-- reservations: 13 rows -> 8 Approved, 3 Cancelled, 2 Rejected
+--   Bookings are Approved at once when the time is free (no admin review).
+--   #7 was cancelled by an administrator to make room for #13, which the
+--      administrator booked for the Dean's office (see reservation_actions).
+--   #12 was Approved and later Cancelled by the applicant.
+--   #3 and #11 are Rejected: history from the old approval process.
 -- ---------------------------------------------------------------------
 INSERT INTO reservations (reservation_id, user_id, venue_id, activity_name, purpose, expected_attendees,
                           start_at, end_at, status, cancel_reason, cancelled_at, created_at)
 VALUES (1, 3, 1, 'Programming Club Talk: Introduction to Java',
         'Introductory talk for new Programming Club members, with a live coding demo.', 120,
-        TIMESTAMP '2026-11-25 14:00:00', TIMESTAMP '2026-11-25 17:00:00', 'Approved', NULL, NULL, TIMESTAMP '2026-11-02 10:15:00');
+        TIMESTAMP '2027-11-24 14:00:00', TIMESTAMP '2027-11-24 17:00:00', 'Approved', NULL, NULL, TIMESTAMP '2026-11-02 10:15:00');
 INSERT INTO reservations (reservation_id, user_id, venue_id, activity_name, purpose, expected_attendees,
                           start_at, end_at, status, cancel_reason, cancelled_at, created_at)
 VALUES (2, 3, 2, 'Enterprise Programming Study Group',
         'Weekly group revision of Servlets, JSP and JDBC before the test.', 25,
-        TIMESTAMP '2026-11-18 10:00:00', TIMESTAMP '2026-11-18 12:00:00', 'Pending', NULL, NULL, TIMESTAMP '2026-11-12 21:40:00');
+        TIMESTAMP '2027-11-17 10:00:00', TIMESTAMP '2027-11-17 12:00:00', 'Approved', NULL, NULL, TIMESTAMP '2026-11-12 21:40:00');
 INSERT INTO reservations (reservation_id, user_id, venue_id, activity_name, purpose, expected_attendees,
                           start_at, end_at, status, cancel_reason, cancelled_at, created_at)
 VALUES (3, 3, 3, 'Cultural Night Rehearsal',
         'Full rehearsal of dance and music performances for Cultural Night.', 300,
-        TIMESTAMP '2026-12-05 19:00:00', TIMESTAMP '2026-12-05 22:00:00', 'Rejected', NULL, NULL, TIMESTAMP '2026-11-01 16:05:00');
+        TIMESTAMP '2027-12-04 19:00:00', TIMESTAMP '2027-12-04 22:00:00', 'Rejected', NULL, NULL, TIMESTAMP '2026-11-01 16:05:00');
 INSERT INTO reservations (reservation_id, user_id, venue_id, activity_name, purpose, expected_attendees,
                           start_at, end_at, status, cancel_reason, cancelled_at, created_at)
 VALUES (4, 3, 5, 'Club Committee Meeting',
         'Monthly committee meeting to plan club activities for next semester.', 12,
-        TIMESTAMP '2026-11-10 15:00:00', TIMESTAMP '2026-11-10 16:30:00', 'Cancelled', 'Meeting moved online.',
+        TIMESTAMP '2027-11-09 15:00:00', TIMESTAMP '2027-11-09 16:30:00', 'Cancelled', 'Meeting moved online.',
         TIMESTAMP '2026-11-08 18:02:00', TIMESTAMP '2026-11-04 09:00:00');
 INSERT INTO reservations (reservation_id, user_id, venue_id, activity_name, purpose, expected_attendees,
                           start_at, end_at, status, cancel_reason, cancelled_at, created_at)
 VALUES (5, 3, 4, 'Hackathon Briefing',
         'Briefing and environment set-up for teams joining the campus hackathon.', 30,
-        TIMESTAMP '2026-12-10 09:00:00', TIMESTAMP '2026-12-10 12:00:00', 'Pending', NULL, NULL, TIMESTAMP '2026-11-14 15:30:00');
+        TIMESTAMP '2027-12-09 09:00:00', TIMESTAMP '2027-12-09 12:00:00', 'Approved', NULL, NULL, TIMESTAMP '2026-11-14 15:30:00');
 INSERT INTO reservations (reservation_id, user_id, venue_id, activity_name, purpose, expected_attendees,
                           start_at, end_at, status, cancel_reason, cancelled_at, created_at)
 VALUES (6, 3, 2, 'Peer Tutoring Session',
         'Peer tutoring for first-year students on basic Java programming.', 20,
-        TIMESTAMP '2026-11-04 10:00:00', TIMESTAMP '2026-11-04 12:00:00', 'Approved', NULL, NULL, TIMESTAMP '2026-10-28 13:00:00');
+        TIMESTAMP '2027-11-03 10:00:00', TIMESTAMP '2027-11-03 12:00:00', 'Approved', NULL, NULL, TIMESTAMP '2026-10-28 13:00:00');
 INSERT INTO reservations (reservation_id, user_id, venue_id, activity_name, purpose, expected_attendees,
                           start_at, end_at, status, cancel_reason, cancelled_at, created_at)
 VALUES (7, 4, 1, 'Robotics Workshop',
         'Hands-on workshop on building and programming simple line-following robots.', 150,
-        TIMESTAMP '2026-11-25 15:00:00', TIMESTAMP '2026-11-25 18:00:00', 'Pending', NULL, NULL, TIMESTAMP '2026-11-13 11:45:00');
+        TIMESTAMP '2027-11-24 17:00:00', TIMESTAMP '2027-11-24 20:00:00', 'Cancelled',
+        'Lecture Hall A is needed for the Faculty Town Hall with the Dean. Sorry, please book another time.',
+        TIMESTAMP '2026-11-14 10:00:00', TIMESTAMP '2026-11-13 11:45:00');
 INSERT INTO reservations (reservation_id, user_id, venue_id, activity_name, purpose, expected_attendees,
                           start_at, end_at, status, cancel_reason, cancelled_at, created_at)
 VALUES (8, 5, 3, 'Charity Bazaar Briefing',
         'Briefing for stall owners and volunteers before the charity bazaar.', 250,
-        TIMESTAMP '2026-11-28 09:00:00', TIMESTAMP '2026-11-28 12:00:00', 'Pending', NULL, NULL, TIMESTAMP '2026-11-14 09:10:00');
+        TIMESTAMP '2027-11-27 09:00:00', TIMESTAMP '2027-11-27 12:00:00', 'Approved', NULL, NULL, TIMESTAMP '2026-11-14 09:10:00');
 INSERT INTO reservations (reservation_id, user_id, venue_id, activity_name, purpose, expected_attendees,
                           start_at, end_at, status, cancel_reason, cancelled_at, created_at)
 VALUES (9, 6, 5, 'Department Meeting',
         'Monthly department meeting for academic staff.', 15,
-        TIMESTAMP '2026-11-19 09:00:00', TIMESTAMP '2026-11-19 11:00:00', 'Approved', NULL, NULL, TIMESTAMP '2026-11-05 08:30:00');
+        TIMESTAMP '2027-11-18 09:00:00', TIMESTAMP '2027-11-18 11:00:00', 'Approved', NULL, NULL, TIMESTAMP '2026-11-05 08:30:00');
 INSERT INTO reservations (reservation_id, user_id, venue_id, activity_name, purpose, expected_attendees,
                           start_at, end_at, status, cancel_reason, cancelled_at, created_at)
 VALUES (10, 4, 1, 'AI Awareness Talk',
         'Public talk on responsible use of AI tools in coursework.', 150,
-        TIMESTAMP '2026-11-20 14:00:00', TIMESTAMP '2026-11-20 17:00:00', 'Approved', NULL, NULL, TIMESTAMP '2026-11-06 10:00:00');
+        TIMESTAMP '2027-11-19 14:00:00', TIMESTAMP '2027-11-19 17:00:00', 'Approved', NULL, NULL, TIMESTAMP '2026-11-06 10:00:00');
 INSERT INTO reservations (reservation_id, user_id, venue_id, activity_name, purpose, expected_attendees,
                           start_at, end_at, status, cancel_reason, cancelled_at, created_at)
 VALUES (11, 5, 1, 'Debate Practice',
         'Practice rounds for the inter-faculty debate competition.', 80,
-        TIMESTAMP '2026-11-12 14:00:00', TIMESTAMP '2026-11-12 16:00:00', 'Rejected', NULL, NULL, TIMESTAMP '2026-11-03 17:20:00');
+        TIMESTAMP '2027-11-11 14:00:00', TIMESTAMP '2027-11-11 16:00:00', 'Rejected', NULL, NULL, TIMESTAMP '2026-11-03 17:20:00');
 INSERT INTO reservations (reservation_id, user_id, venue_id, activity_name, purpose, expected_attendees,
                           start_at, end_at, status, cancel_reason, cancelled_at, created_at)
 VALUES (12, 6, 2, 'Research Seminar',
         'Research sharing seminar by postgraduate students.', 35,
-        TIMESTAMP '2026-12-02 14:00:00', TIMESTAMP '2026-12-02 16:00:00', 'Cancelled', 'Invited speaker is unavailable.',
+        TIMESTAMP '2027-12-01 14:00:00', TIMESTAMP '2027-12-01 16:00:00', 'Cancelled', 'Invited speaker is unavailable.',
         TIMESTAMP '2026-11-11 16:45:00', TIMESTAMP '2026-11-02 09:00:00');
+INSERT INTO reservations (reservation_id, user_id, venue_id, activity_name, purpose, expected_attendees,
+                          start_at, end_at, status, cancel_reason, cancelled_at, created_at)
+VALUES (13, 6, 1, 'Faculty Town Hall with the Dean',
+        'Town hall meeting between the Dean, staff and student leaders.', 180,
+        TIMESTAMP '2027-11-24 17:00:00', TIMESTAMP '2027-11-24 20:00:00', 'Approved', NULL, NULL, TIMESTAMP '2026-11-14 10:00:00');
 
 -- ---------------------------------------------------------------------
--- reservation_approvals: 7 decisions (4 Approved + 2 Rejected + 1 Approved
--- that was later cancelled). Pending rows and #4 have no decision yet.
+-- reservation_actions: what administrators did
+--   1-2: Rejected requests from the old approval process (history)
+--   3  : admin cancelled #7 (reason in reservations.cancel_reason)
+--   4  : admin booked #13 for Hafiz Rahman (Dean's office)
 -- ---------------------------------------------------------------------
-INSERT INTO reservation_approvals (approval_id, reservation_id, admin_id, decision, remarks, decided_at)
-VALUES (1, 1, 1, 'Approved', 'Approved. Please return the hall keys to the security counter by 5:30 pm.', TIMESTAMP '2026-11-03 09:30:00');
-INSERT INTO reservation_approvals (approval_id, reservation_id, admin_id, decision, remarks, decided_at)
-VALUES (2, 3, 2, 'Rejected', 'Hall is reserved for convocation rehearsal on 5-6 Dec. Please choose another date.', TIMESTAMP '2026-11-06 11:20:00');
-INSERT INTO reservation_approvals (approval_id, reservation_id, admin_id, decision, remarks, decided_at)
-VALUES (3, 6, 1, 'Approved', NULL, TIMESTAMP '2026-10-29 10:00:00');
-INSERT INTO reservation_approvals (approval_id, reservation_id, admin_id, decision, remarks, decided_at)
-VALUES (4, 9, 2, 'Approved', NULL, TIMESTAMP '2026-11-05 14:00:00');
-INSERT INTO reservation_approvals (approval_id, reservation_id, admin_id, decision, remarks, decided_at)
-VALUES (5, 10, 1, 'Approved', 'Approved. The hall is blocked until 1:00 pm for an examination; set up from 1:30 pm only.', TIMESTAMP '2026-11-07 09:15:00');
-INSERT INTO reservation_approvals (approval_id, reservation_id, admin_id, decision, remarks, decided_at)
-VALUES (6, 11, 2, 'Rejected', 'Expected attendees not confirmed by the club advisor.', TIMESTAMP '2026-11-04 10:40:00');
-INSERT INTO reservation_approvals (approval_id, reservation_id, admin_id, decision, remarks, decided_at)
-VALUES (7, 12, 1, 'Approved', NULL, TIMESTAMP '2026-11-02 15:00:00');
+INSERT INTO reservation_actions (action_id, reservation_id, admin_id, action, note, acted_at)
+VALUES (1, 3, 2, 'Rejected', 'Hall is reserved for convocation rehearsal on 4-5 Dec. Please choose another date.', TIMESTAMP '2026-11-06 11:20:00');
+INSERT INTO reservation_actions (action_id, reservation_id, admin_id, action, note, acted_at)
+VALUES (2, 11, 2, 'Rejected', 'Expected attendees not confirmed by the club advisor.', TIMESTAMP '2026-11-04 10:40:00');
+INSERT INTO reservation_actions (action_id, reservation_id, admin_id, action, note, acted_at)
+VALUES (3, 7, 1, 'Cancelled', NULL, TIMESTAMP '2026-11-14 10:00:00');
+INSERT INTO reservation_actions (action_id, reservation_id, admin_id, action, note, acted_at)
+VALUES (4, 13, 1, 'Booked', 'Booked for the Dean''s office.', TIMESTAMP '2026-11-14 10:00:00');
 
 COMMIT;
 
@@ -169,15 +175,15 @@ ALTER TABLE users                 MODIFY user_id        GENERATED BY DEFAULT AS 
 ALTER TABLE venues                MODIFY venue_id       GENERATED BY DEFAULT AS IDENTITY (START WITH LIMIT VALUE);
 ALTER TABLE blocked_periods       MODIFY blocked_id     GENERATED BY DEFAULT AS IDENTITY (START WITH LIMIT VALUE);
 ALTER TABLE reservations          MODIFY reservation_id GENERATED BY DEFAULT AS IDENTITY (START WITH LIMIT VALUE);
-ALTER TABLE reservation_approvals MODIFY approval_id    GENERATED BY DEFAULT AS IDENTITY (START WITH LIMIT VALUE);
+ALTER TABLE reservation_actions   MODIFY action_id      GENERATED BY DEFAULT AS IDENTITY (START WITH LIMIT VALUE);
 
 -- ---------------------------------------------------------------------
 -- Quick checks (expected results in comments)
 -- ---------------------------------------------------------------------
 -- SELECT status, COUNT(*) FROM reservations GROUP BY status;
---   Pending 4, Approved 4, Rejected 2, Cancelled 2
--- Conflict example (expect reservation 1):
+--   Approved 8, Cancelled 3, Rejected 2
+-- Conflict example (expect reservations 1 and 13):
 -- SELECT reservation_id FROM reservations
 --  WHERE venue_id = 1 AND status = 'Approved'
---    AND start_at < TIMESTAMP '2026-11-25 18:00:00'
---    AND end_at   > TIMESTAMP '2026-11-25 15:00:00';
+--    AND start_at < TIMESTAMP '2027-11-24 18:00:00'
+--    AND end_at   > TIMESTAMP '2027-11-24 15:00:00';

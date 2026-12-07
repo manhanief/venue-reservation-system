@@ -16,7 +16,7 @@ import vrs.model.Venue;
 import vrs.util.AppClock;
 import vrs.util.ConnectionFactory;
 
-/** Submitting and cancelling reservations (Flow 2, steps 2.20–2.25 and 2.29–2.36). */
+/** Booking and cancelling by the applicant (Flow 2, steps 2.20–2.25 and 2.29–2.36). */
 public class ReservationService {
 
     private final VenueDao venueDao = new VenueDao();
@@ -28,20 +28,33 @@ public class ReservationService {
         Map<String, String> errors = new LinkedHashMap<>();
         int a = activity == null ? 0 : activity.trim().length();
         int p = purpose == null ? 0 : purpose.trim().length();
+        int letters = letterCount(purpose);
         if (a < 5 || a > 150) {
             errors.put("activityName", a == 0 ? "Activity name is required."
                     : "Activity name must be 5 to 150 characters (you entered " + a + ").");
         }
-        if (p < 20 || p > 500) {
-            errors.put("purpose", p == 0 ? "Purpose is required."
-                    : "Purpose must be 20 to 500 characters (you entered " + p + ").");
+        if (p == 0) {
+            errors.put("purpose", "Purpose is required.");
+        } else if (letters < MIN_PURPOSE_LETTERS) {
+            errors.put("purpose", "Purpose needs at least " + MIN_PURPOSE_LETTERS + " letters (you entered " + letters + ").");
+        } else if (p > 500) {
+            errors.put("purpose", "Purpose can be up to 500 characters (you entered " + p + ").");
         }
         return errors;
     }
 
+    /** Purpose must have at least this many letters, e.g. "Club meeting". */
+    public static final int MIN_PURPOSE_LETTERS = 3;
+
+    /** Number of letters (A-Z, also accented letters); spaces, digits and symbols do not count. */
+    public static int letterCount(String text) {
+        return text == null ? 0 : (int) text.codePoints().filter(Character::isLetter).count();
+    }
+
     /**
-     * Creates a Pending reservation. Everything is checked again on the server, inside one
-     * transaction that first locks the venue row, so the slot cannot be taken in between.
+     * Books the slot: the reservation is saved as Approved at once (no administrator review).
+     * Everything is checked again on the server, inside one transaction that first locks the
+     * venue row, so two people can never get the same slot.
      *
      * @return the new reservation_id
      * @throws BookingException when a rule fails (message is shown to the user)
@@ -74,7 +87,7 @@ public class ReservationService {
                             + ", " + b.getTimeRange() + ". Please choose another time.");
                 }
                 LocalDateTime now = AppClock.now();
-                long id = reservationDao.insertPending(c, userId, venueId, activity.trim(), purpose.trim(),
+                long id = reservationDao.insertApproved(c, userId, venueId, activity.trim(), purpose.trim(),
                         slot.getAttendees(), slot.getStartAt(), slot.getEndAt(), now);
                 c.commit();
                 return id;
@@ -86,8 +99,8 @@ public class ReservationService {
     }
 
     /**
-     * Cancels the applicant's own upcoming Pending/Approved reservation with a reason.
-     * The row is locked first, so it cannot be approved and cancelled at the same moment.
+     * Cancels the applicant's own upcoming Approved reservation with a reason.
+     * The row is locked first, so the applicant and an administrator cannot cancel it at the same moment.
      */
     public Reservation cancel(long userId, long reservationId, String reason) throws BookingException, SQLException {
         String r = reason == null ? "" : reason.trim();
@@ -101,7 +114,7 @@ public class ReservationService {
                         .orElseThrow(() -> new BookingException("Sorry, we could not find this reservation."));
                 if (!res.isCancellable()) {
                     throw new BookingException("Reservation #" + reservationId
-                            + " cannot be cancelled. You can only cancel upcoming reservations that are Pending or Approved.");
+                            + " cannot be cancelled. You can only cancel upcoming reservations that are Approved.");
                 }
                 reservationDao.cancel(c, reservationId, r, AppClock.now());
                 c.commit();

@@ -57,6 +57,12 @@
       <artifactId>ojdbc11</artifactId>
       <version>23.4.0.24.05</version>
     </dependency>
+    <!-- Oracle Universal Connection Pool: reuses a few open connections instead of opening one per request -->
+    <dependency>
+      <groupId>com.oracle.database.jdbc</groupId>
+      <artifactId>ucp11</artifactId>
+      <version>23.4.0.24.05</version>
+    </dependency>
 
     <!-- BCrypt password hashing -->
     <dependency>

@@ -11,11 +11,12 @@ The database scripts are in `../csc584_database/`.
 | Stage | Contents | Status |
 |---|---|---|
 | 1 | Project setup, login/logout, sessions, role filter, CSRF, error pages, applicant **Venues** page, admin dashboard placeholder | **Done** |
-| 2 | Venue detail + availability check, 3-step reservation form (submit = Pending), My Reservations + cancel | **Done** |
-| 3 | Admin dashboard, requests (approve in a transaction with re-check / reject with remarks) | **Done** |
+| 2 | Venue detail + availability check, 3-step booking form, My Reservations + cancel | **Done** |
+| 3 | Admin dashboard, Bookings (cancel with a reason), Book for a user (replace clashing bookings in one transaction) | **Done** |
 | 4 | Admin venues + blocked periods CRUD, report (filters, sort, 10-row pages, print) | **Done** |
 | 5 | Admin **Users** page: add accounts (no self-registration), edit role, reset password, deactivate | **Done** |
 | 6 | Friendlier UI redesign (look and feel, phone cards); no change to behaviour. See section 4 | **Done** |
+| 7 | **Auto-approve:** bookings are Approved at once (no Pending, no approval step); admin cancel with reason; admin "Book for a user"; Purpose needs 3 letters | **Done** |
 
 All screens from the mockups are built.
 
@@ -74,17 +75,17 @@ Builds the WAR and runs it in a private Tomcat on http://localhost:8088/vrs/ (st
 ```text
 src/main/java/vrs/
   controller/   Servlets (one per page/action): Login, Logout, VenueList, VenueDetail, ReservationForm,
-                MyReservations, CancelReservation, AdminDashboard, AdminRequests, AdminVenues, AdminReport,
-                AdminUsers
+                MyReservations, CancelReservation, AdminDashboard, AdminBookings, AdminBookForUser, AdminVenues,
+                AdminReport, AdminUsers
   service/      Business rules: AuthService (BCrypt login), VenueService, AvailabilityService (check +
-                suggestions), ReservationService (submit / cancel in transactions), SlotRequest (validation),
-                RequestReviewService (approve / reject in transactions), VenueAdminService,
+                suggestions), ReservationService (book / cancel in transactions), SlotRequest (validation),
+                AdminBookingService (admin cancel / book for a user in transactions), VenueAdminService,
                 BlockedPeriodService (overlap check after locking the venue), UserAdminService
   dao/          JDBC with PreparedStatement only: UserDao, VenueDao, ScheduleDao, ReservationDao, AdminDao,
                 VenueAdminDao, BlockedPeriodDao, ReportDao, UserAdminDao
   model/        User, AuthUser (session), Venue, BusySlot (+ the overlap rule), Reservation, TimelineItem, BlockedPeriod
   filter/       SecurityHeadersFilter -> AuthFilter -> CsrfFilter (order set in web.xml)
-  util/         ConnectionFactory, Validator, Flash (toast after redirect), AppClock, AppLifecycle
+  util/         ConnectionFactory (Oracle UCP pool), Validator, Flash (toast after redirect), AppClock, AppLifecycle
 src/main/webapp/
   WEB-INF/views/   JSP pages (not reachable directly, only through servlets)
   WEB-INF/jspf/    shared fragments: head, navbars (public/applicant/admin), footer, csrf field
@@ -100,7 +101,7 @@ The UI was redesigned in Nov 2026 to be friendlier, without changing any servlet
 |---|---|
 | Style | Light surfaces, one brand blue, rounded corners, soft shadows, *Plus Jakarta Sans* (Google Fonts, system-font fallback). All colours are tokens in `:root` of `assets/app.css` |
 | Navbar | White and sticky; active page is a soft blue pill; name + role + Log out on the right |
-| Status badges | Soft tints with dark text and an icon (Pending yellow, Approved green, Rejected red, Cancelled grey); Active/Inactive and role badges match |
+| Status badges | Soft tints with dark text and an icon (Approved green, Cancelled grey, Rejected red for old history; the Pending style is kept for old rows); Active/Inactive and role badges match |
 | Applicant home | "How booking works" (3 steps) above the filters; venue cards say **Check availability** |
 | Phones (< 768 px) | Every table (`vrs-table table-stack`) becomes stacked cards using `data-label` on each cell; sortable columns become "Sort by" chips; dashboard KPI cards two per row |
 | Pop-up messages | White toast with coloured edge, icon, bold first sentence + detail, close button and progress bar; closes by itself (success/info 5 s, errors 8 s), hover/focus pauses it. All messages use plain, friendly words (first sentence = what happened, then what to do) |
@@ -124,18 +125,18 @@ The mockups in `../ui-mockups/` use the same `app.css` (keep the two files ident
 | All output escaped with `<c:out>`; LIKE wildcards escaped in search | JSPs, `VenueDao` |
 | Friendly 403 / 404 / 500 pages; no stack traces shown | `web.xml`, `views/error/` |
 | Overlap rule `start < other.end AND end > other.start`; only Approved bookings and blocked periods block | `ScheduleDao`, `BusySlot` |
-| Submit re-checks everything in one transaction after `SELECT ... FOR UPDATE` on the venue row | `ReservationService.submit` |
-| Cancel: own + upcoming + Pending/Approved only, reason required, row locked first | `ReservationService.cancel` |
+| Booking re-checks everything in one transaction after `SELECT ... FOR UPDATE` on the venue row, then inserts it as **Approved** | `ReservationService.submit` |
+| Purpose: at least 3 letters, max 500 characters (browser `data-min-letters` + server) | `ReservationService.validateDetails`, `app.js` |
+| Cancel: own + upcoming + Approved only, reason required, row locked first | `ReservationService.cancel` |
 | Database errors roll back and show a friendly message ("Sorry, something went wrong on our side. Nothing was changed…") | `ReservationService`, servlets |
 | Post/Redirect/Get with one-time success/error toasts | `Flash`, `jspf/footer.jspf` |
 | Server-side search, sort (whitelisted columns), 10-row pages with `OFFSET ... FETCH` | `ReservationDao` |
-| Approve: one transaction locks the venue row, then the reservation row (same order as submit, so no deadlock), re-checks status, start time, capacity and overlap, then updates status + inserts the decision | `RequestReviewService.approve` |
-| Reject: remarks required (5–255); the Reject modal reopens with the server message if missing | `RequestReviewService.reject`, `AdminRequestsServlet` |
-| A request already cancelled or decided by someone else cannot be decided again | `RequestReviewService` |
-| Automatic conflict check shown before deciding (5 checks + day timeline); Approve disabled when a check fails | `AdminRequestsServlet`, `admin/requests.jsp` |
+| Admin cancel: reason required (5–255, shown to the applicant); one transaction locks the venue row, then the booking row (same order as booking, so no deadlock); only upcoming Approved bookings; logs a `Cancelled` action | `AdminBookingService.cancel`, `AdminBookingsServlet` |
+| Book for a user: active applicant only (not an admin), active venue; a blocked period is never overridden; clashing Approved bookings are listed and cancelled with one reason in the **same transaction** as the new booking (all or nothing); if the clashes changed meanwhile, the list is shown again | `AdminBookingService.bookForUser`, `AdminBookForUserServlet` |
+| The applicant sees "Cancelled by administrator" + the reason, or "Booked for you by an administrator" | `reservation_actions`, `my_reservations.jsp` |
 | Venue code unique (checked first, and `UNIQUE` / ORA-00001 caught if two saves race); capacity > 0 | `VenueAdminService` |
-| Deactivate = soft delete: hidden from search, detail page 404, cannot be approved; reservations kept for reports | `VenueAdminDao`, `RequestReviewService` |
-| Blocked period cannot overlap an Approved reservation; checked after locking the venue row (same lock as approval) | `BlockedPeriodService` |
+| Deactivate = soft delete: hidden from search, detail page 404, cannot be booked (also not by an admin); reservations kept for reports | `VenueAdminDao`, `AdminBookingService` |
+| Blocked period cannot overlap an Approved reservation; checked after locking the venue row (same lock as booking) | `BlockedPeriodService` |
 | Form errors in a modal: the page comes back with the modal open, values kept, messages under the fields | `AdminVenuesServlet`, `venues.jsp` |
 | Report: filters, summary (total, approved, approved hours), whitelisted sort, 10-row pages; print view with all rows | `ReportDao`, `AdminReportServlet` |
 | No self-registration: only administrators create accounts; email unique (any case); password rule 8–72 with a letter and a number; BCrypt | `UserAdminService` |
@@ -144,7 +145,12 @@ The mockups in `../ui-mockups/` use the same `app.css` (keep the two files ident
 
 ## 6. Tests
 
-- `mvn test`: unit tests for the overlap rule, email/number/date validation, initials.
+- `mvn test`: unit tests for the overlap rule, email/number/date validation, initials and the 3-letter Purpose rule (8 tests).
+- Auto-approve (7 Dec 2026, seed data moved to Nov–Dec 2027): 42 end-to-end checks passed (booking is Approved at once,
+  clash refused, 3-letter Purpose in both forms, admin cancel needs a reason / cannot cancel twice / needs CSRF, admin
+  booking with and without a clash, stale clash list refused, inactive applicant / admin / inactive venue refused,
+  blocked period never overridden, applicant sees "Cancelled by administrator", every page loads).
+  The checks below were run on the earlier Pending/approve flow (Stages 1–6).
 - End-to-end HTTP checks against Oracle 23ai Free on 15 Nov 2026 (database reset to the seed data afterwards):
   - Stage 1: 28 passed (login cases, role rules, CSRF, session fixation, filters, escaping, headers, logout, error pages).
   - Stage 2: 32 passed (schedule, conflict with approved booking and with blocked period, suggestions, every validation

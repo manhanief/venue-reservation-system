@@ -26,12 +26,17 @@ public class ReservationDao {
             "pax", "r.expected_attendees",
             "status", "r.status");
 
+    /** What an administrator did to the row (RESERVATION_ACTIONS): old reject remarks, booked-for, cancelled-by. */
+    static final String ACTION_COLUMNS =
+            "(SELECT a.note FROM reservation_actions a WHERE a.reservation_id = r.reservation_id AND a.action = 'Rejected') AS remarks, "
+          + "(SELECT COUNT(*) FROM reservation_actions a WHERE a.reservation_id = r.reservation_id AND a.action = 'Booked') AS admin_booked, "
+          + "(SELECT COUNT(*) FROM reservation_actions a WHERE a.reservation_id = r.reservation_id AND a.action = 'Cancelled') AS admin_cancelled ";
+
     private static final String SELECT =
             "SELECT r.reservation_id, r.user_id, r.venue_id, v.venue_code, v.venue_name, r.activity_name, r.purpose, "
-          + "       r.expected_attendees, r.start_at, r.end_at, r.status, r.cancel_reason, a.remarks "
+          + "       r.expected_attendees, r.start_at, r.end_at, r.status, r.cancel_reason, " + ACTION_COLUMNS
           + "  FROM reservations r "
-          + "  JOIN venues v ON v.venue_id = r.venue_id "
-          + "  LEFT JOIN reservation_approvals a ON a.reservation_id = r.reservation_id ";
+          + "  JOIN venues v ON v.venue_id = r.venue_id ";
 
     /* ------------------------------------------------------------------ counts */
 
@@ -60,10 +65,25 @@ public class ReservationDao {
         }
     }
 
-    /** Count per status for one applicant, plus "All". Keys: All, Pending, Approved, Rejected, Cancelled. */
+    /** Upcoming Approved bookings of one applicant (the "My Reservations" shortcut on the Venues page). */
+    public int countUpcomingForUser(long userId, LocalDateTime now) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM reservations WHERE user_id = ? AND status = 'Approved' AND start_at > ?";
+        try (Connection c = ConnectionFactory.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, userId);
+            ps.setObject(2, now);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }
+    }
+
+    /** Count per status for one applicant, plus "All". Keys: All, Approved, Cancelled, Rejected (old history),
+     *  and Pending only when old Pending rows exist. */
     public Map<String, Integer> statusCountsForUser(long userId) throws SQLException {
         Map<String, Integer> out = new LinkedHashMap<>();
-        for (String s : new String[] {"All", Reservation.PENDING, Reservation.APPROVED, Reservation.REJECTED, Reservation.CANCELLED}) {
+        for (String s : new String[] {"All", Reservation.APPROVED, Reservation.CANCELLED, Reservation.REJECTED}) {
             out.put(s, 0);
         }
         String sql = "SELECT status, COUNT(*) FROM reservations WHERE user_id = ? GROUP BY status";
@@ -143,11 +163,12 @@ public class ReservationDao {
 
     /* ------------------------------------------------------------------ inside transactions */
 
-    /** Inserts a new reservation with status Pending; returns the new reservation_id. */
-    public long insertPending(Connection c, long userId, long venueId, String activity, String purpose,
-                              int attendees, LocalDateTime start, LocalDateTime end, LocalDateTime now) throws SQLException {
+    /** Inserts a new booking with status Approved (the caller has already checked the slot is free);
+     *  returns the new reservation_id. */
+    public long insertApproved(Connection c, long userId, long venueId, String activity, String purpose,
+                               int attendees, LocalDateTime start, LocalDateTime end, LocalDateTime now) throws SQLException {
         String sql = "INSERT INTO reservations (user_id, venue_id, activity_name, purpose, expected_attendees, "
-                   + "start_at, end_at, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'Pending', ?, ?)";
+                   + "start_at, end_at, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'Approved', ?, ?)";
         try (PreparedStatement ps = c.prepareStatement(sql, new String[] {"RESERVATION_ID"})) {
             ps.setLong(1, userId);
             ps.setLong(2, venueId);
@@ -169,7 +190,8 @@ public class ReservationDao {
     /** Locks one reservation that belongs to the user (FOR UPDATE). Empty if it is not theirs. */
     public Optional<Reservation> lockOwn(Connection c, long reservationId, long userId) throws SQLException {
         String sql = "SELECT r.reservation_id, r.user_id, r.venue_id, v.venue_code, v.venue_name, r.activity_name, r.purpose, "
-                   + "       r.expected_attendees, r.start_at, r.end_at, r.status, r.cancel_reason, NULL AS remarks "
+                   + "       r.expected_attendees, r.start_at, r.end_at, r.status, r.cancel_reason, "
+                   + "       NULL AS remarks, 0 AS admin_booked, 0 AS admin_cancelled "
                    + "  FROM reservations r JOIN venues v ON v.venue_id = r.venue_id "
                    + " WHERE r.reservation_id = ? AND r.user_id = ? FOR UPDATE OF r.status";
         try (PreparedStatement ps = c.prepareStatement(sql)) {
@@ -181,7 +203,7 @@ public class ReservationDao {
         }
     }
 
-    /** Marks a reservation Cancelled with the applicant's reason. */
+    /** Marks a reservation Cancelled with the reason (the applicant's, or the administrator's). */
     public void cancel(Connection c, long reservationId, String reason, LocalDateTime now) throws SQLException {
         String sql = "UPDATE reservations SET status = 'Cancelled', cancel_reason = ?, cancelled_at = ? WHERE reservation_id = ?";
         try (PreparedStatement ps = c.prepareStatement(sql)) {
@@ -192,10 +214,11 @@ public class ReservationDao {
         }
     }
 
-    /** Locks any reservation for an admin decision (FOR UPDATE). Empty if it does not exist. */
-    public Optional<Reservation> lockForDecision(Connection c, long reservationId) throws SQLException {
+    /** Locks any reservation for an administrator action (FOR UPDATE). Empty if it does not exist. */
+    public Optional<Reservation> lockForAdmin(Connection c, long reservationId) throws SQLException {
         String sql = "SELECT r.reservation_id, r.user_id, r.venue_id, v.venue_code, v.venue_name, r.activity_name, r.purpose, "
-                   + "       r.expected_attendees, r.start_at, r.end_at, r.status, r.cancel_reason, NULL AS remarks "
+                   + "       r.expected_attendees, r.start_at, r.end_at, r.status, r.cancel_reason, "
+                   + "       NULL AS remarks, 0 AS admin_booked, 0 AS admin_cancelled "
                    + "  FROM reservations r JOIN venues v ON v.venue_id = r.venue_id "
                    + " WHERE r.reservation_id = ? FOR UPDATE OF r.status";
         try (PreparedStatement ps = c.prepareStatement(sql)) {
@@ -206,24 +229,41 @@ public class ReservationDao {
         }
     }
 
-    /** Sets a new status (Approved or Rejected) on a reservation. */
-    public void updateStatus(Connection c, long reservationId, String status) throws SQLException {
-        try (PreparedStatement ps = c.prepareStatement("UPDATE reservations SET status = ? WHERE reservation_id = ?")) {
-            ps.setString(1, status);
-            ps.setLong(2, reservationId);
-            ps.executeUpdate();
+    /** Approved bookings of a venue that overlap [from, to), locked (FOR UPDATE) so they can be cancelled
+     *  in the same transaction. Includes the applicant's name for the admin "Book for a user" form. */
+    public List<Reservation> lockApprovedOverlapping(Connection c, long venueId, LocalDateTime from, LocalDateTime to)
+            throws SQLException {
+        String sql = "SELECT r.reservation_id, r.user_id, r.venue_id, v.venue_code, v.venue_name, r.activity_name, r.purpose, "
+                   + "       r.expected_attendees, r.start_at, r.end_at, r.status, r.cancel_reason, "
+                   + "       NULL AS remarks, 0 AS admin_booked, 0 AS admin_cancelled, u.full_name "
+                   + "  FROM reservations r JOIN venues v ON v.venue_id = r.venue_id JOIN users u ON u.user_id = r.user_id "
+                   + " WHERE r.venue_id = ? AND r.status = 'Approved' AND r.start_at < ? AND r.end_at > ? "
+                   + " ORDER BY r.start_at, r.reservation_id FOR UPDATE OF r.status";
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setLong(1, venueId);
+            ps.setObject(2, to);
+            ps.setObject(3, from);
+            List<Reservation> out = new ArrayList<>();
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Reservation r = map(rs);
+                    r.setApplicantName(rs.getString("full_name"));
+                    out.add(r);
+                }
+            }
+            return out;
         }
     }
 
-    /** Records who decided, what, when and why (RESERVATION_APPROVALS, one row per reservation). */
-    public void insertApproval(Connection c, long reservationId, long adminId, String decision, String remarks,
-                               LocalDateTime now) throws SQLException {
-        String sql = "INSERT INTO reservation_approvals (reservation_id, admin_id, decision, remarks, decided_at) VALUES (?, ?, ?, ?, ?)";
+    /** Records what an administrator did (RESERVATION_ACTIONS): Booked or Cancelled. */
+    public void insertAction(Connection c, long reservationId, long adminId, String action, String note,
+                             LocalDateTime now) throws SQLException {
+        String sql = "INSERT INTO reservation_actions (reservation_id, admin_id, action, note, acted_at) VALUES (?, ?, ?, ?, ?)";
         try (PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setLong(1, reservationId);
             ps.setLong(2, adminId);
-            ps.setString(3, decision);
-            ps.setString(4, remarks == null || remarks.isBlank() ? null : remarks.trim());
+            ps.setString(3, action);
+            ps.setString(4, note == null || note.isBlank() ? null : note.trim());
             ps.setObject(5, now);
             ps.executeUpdate();
         }
@@ -252,6 +292,8 @@ public class ReservationDao {
         r.setStatus(rs.getString("status"));
         r.setCancelReason(rs.getString("cancel_reason"));
         r.setAdminRemarks(rs.getString("remarks"));
+        r.setBookedByAdmin(rs.getInt("admin_booked") > 0);
+        r.setCancelledByAdmin(rs.getInt("admin_cancelled") > 0);
         return r;
     }
 }

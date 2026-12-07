@@ -1,6 +1,6 @@
 <%@ include file="/WEB-INF/jspf/init.jspf" %>
 <%-- 5.6 Venues & blocked periods (Flow 3b: 3b.1–3b.12, Flow 3c: 3c.1–3c.12).
-     Attributes: tab, venues, allVenues, blocked, q, sort, dir, showPast, keepParams, minDateTime, navPending,
+     Attributes: tab, venues, allVenues, blocked, q, sort, dir, showPast, keepParams, minDateTime,
      and after a failed save: venueForm/venueErrors/venueAlert or blockedForm/blockedErrors/blockedAlert + openModal. --%>
 <c:set var="pageTitle" value="Venues & Blocked Periods" />
 <c:set var="activeNav" value="venues" />
@@ -244,7 +244,7 @@
             <li>You can reactivate the venue at any time.</li>
           </ul>
           <div class="alert alert-warning small d-flex gap-2 mb-0"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
-            <div>Upcoming pending requests for this venue: <strong data-text="vpending"></strong>. They cannot be approved while the venue is inactive; review them in Requests.</div></div>
+            <div>Upcoming bookings at this venue: <strong data-text="vbookings"></strong>. They stay booked; cancel them in Bookings if the venue cannot be used.</div></div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Keep active</button>

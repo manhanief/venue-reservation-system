@@ -18,7 +18,6 @@ import vrs.model.AuthUser;
 import vrs.model.User;
 import vrs.service.BookingException;
 import vrs.service.UserAdminService;
-import vrs.util.AdminNav;
 import vrs.util.Flash;
 import vrs.util.Validator;
 
@@ -109,7 +108,6 @@ public class AdminUsersServlet extends HttpServlet {
         String sort = SORTS.contains(sortParam) ? sortParam : "name";
         boolean asc = !"desc".equals(req.getParameter("dir"));
         try {
-            AdminNav.put(req);
             req.setAttribute("users", dao.findAll(q, role, sort, asc));
             req.setAttribute("allCount", dao.findAll(null, null, "name", true).size());
             Integer resetId = (Integer) req.getAttribute("resetUserId");

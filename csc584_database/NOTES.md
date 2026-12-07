@@ -8,7 +8,7 @@ Files in this folder:
 |---|---|
 | `create_user.sql` | Run once as SYSTEM in the pluggable database (`XEPDB1` on 21c XE, `FREEPDB1` on 23ai Free): creates user/schema `VRS` with the grants it needs. Change the password first |
 | `schema.sql` | Oracle DDL: 6 tables (identity primary keys, CHECK constraints, foreign keys, indexes) + 3 triggers that keep `updated_at` current. Safe to re-run: it drops the old tables first |
-| `seed.sql` | Dummy data: 2 admins, 5 applicants (1 inactive), 6 venues (1 inactive), 3 blocked periods, 12 reservations, 7 decisions. Ends with `COMMIT` and moves the identity counters past the seeded IDs |
+| `seed.sql` | Dummy data: 2 admins, 5 applicants (1 inactive), 6 venues (1 inactive), 3 blocked periods, 13 reservations, 4 admin actions. Ends with `COMMIT` and moves the identity counters past the seeded IDs |
 | `NOTES.md` | This file |
 
 **How to run** (SQL*Plus or SQLcl; in SQL Developer open each file and press F5, "Run Script"):
@@ -18,14 +18,13 @@ sqlplus system@//localhost:1521/FREEPDB1   ->  @create_user.sql
 sqlplus vrs@//localhost:1521/FREEPDB1      ->  @schema.sql   then   @seed.sql
 ```
 
-JDBC URL for the Java side: `jdbc:oracle:thin:@//localhost:1521/FREEPDB1` (Oracle JDBC driver `ojdbc11`).
+JDBC URL for the Java side: `jdbc:oracle:thin:@//localhost:1521/FREEPDB1` (Oracle JDBC driver `ojdbc11`; the app reuses connections through the Oracle UCP pool `ucp11`).
 
-> **Tested.** On 15 Nov 2026 all three scripts ran without errors in a temporary Oracle Database 23ai Free
-> container, which was removed afterwards. Checks that passed: status counts (4/4/2/2), the #7 vs #1 conflict query,
-> 10 approved hours, page 2 of the report query, `SELECT ... FOR UPDATE`, re-running schema + seed, new rows
-> getting IDs after the seeded ones, the `updated_at` trigger, and 7 bad inserts each refused by the right constraint
-> (duplicate venue code, capacity 0, end before start, Cancelled without a reason, Rejected with empty remarks,
-> second decision for one reservation, unknown account status).
+> **Tested.** On 7 Dec 2026 `schema.sql` + `seed.sql` ran without errors on Oracle Database 23ai Free (Docker container
+> `vrs-oracle-dev`). Checks that passed: status counts (8 Approved / 3 Cancelled / 2 Rejected, all upcoming), the
+> conflict query (reservations 1 and 13), 21 approved hours, re-running schema + seed, new rows getting IDs after the
+> seeded ones, and bad inserts refused by the right constraint (for example Cancelled without a reason, Rejected
+> action without a note, a second action of the same kind for one reservation). The app's 42 end-to-end checks pass on this data.
 
 All people, emails and phone numbers are fake. Every seeded account's password is `Password123!`
 (BCrypt, cost 10, `$2a$` prefix so jBCrypt / Spring `BCryptPasswordEncoder` can verify it).
@@ -40,8 +39,8 @@ All people, emails and phone numbers are fake. Every seeded account's password i
 | 2 | `users` | All accounts | `user_id` | `role_id` → roles | `email` UNIQUE; `account_status` CHECK IN (Active, Inactive) |
 | 3 | `venues` | Bookable rooms and halls | `venue_id` | none | `venue_code` UNIQUE; `capacity > 0`; `is_active` 0/1 (soft delete) |
 | 4 | `blocked_periods` | Times a venue cannot be booked | `blocked_id` | `venue_id` → venues, `created_by` → users | `end_at > start_at` |
-| 5 | `reservations` | A booking request | `reservation_id` | `user_id` → users, `venue_id` → venues | `status` CHECK IN (Pending, Approved, Rejected, Cancelled); `end_at > start_at`; `expected_attendees > 0`; cancel fields filled only when Cancelled |
-| 6 | `reservation_approvals` | Audit record of the admin decision | `approval_id` | `reservation_id` → reservations, `admin_id` → users | `reservation_id` UNIQUE (0..1 decision per reservation); `decision` CHECK IN (Approved, Rejected); remarks required when Rejected |
+| 5 | `reservations` | A booking (Approved at once when the time is free) | `reservation_id` | `user_id` → users, `venue_id` → venues | `status` DEFAULT Approved, CHECK IN (Pending, Approved, Rejected, Cancelled): new rows are always Approved, Pending/Rejected are kept only for old history; `end_at > start_at`; `expected_attendees > 0`; cancel fields filled only when Cancelled |
+| 6 | `reservation_actions` | Log of what administrators did to a booking | `action_id` | `reservation_id` → reservations, `admin_id` → users | `action` CHECK IN (Booked, Cancelled, Rejected); UNIQUE (`reservation_id`, `action`); `note` required when Rejected |
 
 Foreign keys use Oracle's default rule: a parent row cannot be deleted while child rows point to it (same effect as
 RESTRICT). Primary keys are identity columns and never change, so no ON UPDATE rule is needed (Oracle has none).
@@ -64,45 +63,54 @@ valid venue.
 | Need | Oracle SQL |
 |---|---|
 | Overlap check | `... WHERE venue_id = ? AND status = 'Approved' AND start_at < ? AND end_at > ?` |
-| Lock the venue during approval | `SELECT venue_id FROM venues WHERE venue_id = ? FOR UPDATE` (with `setAutoCommit(false)`) |
+| Lock the venue while booking or cancelling | `SELECT venue_id FROM venues WHERE venue_id = ? FOR UPDATE` (with `setAutoCommit(false)`), then the reservation rows |
 | Report paging (10 rows) | `... ORDER BY start_at, reservation_id OFFSET ? ROWS FETCH NEXT 10 ROWS ONLY` |
 | Booked hours | `SUM((CAST(end_at AS DATE) - CAST(start_at AS DATE)) * 24)` |
 | Get a new ID after INSERT | `conn.prepareStatement(sql, new String[] {"RESERVATION_ID"})` then `getGeneratedKeys()` |
 | Duplicate venue code | catch `SQLIntegrityConstraintViolationException` (ORA-00001) and show "Venue code already exists" |
 
-### Why `status` is on `reservations` and decisions are in `reservation_approvals`
+### Why `status` is on `reservations` and admin actions are in `reservation_actions`
 `reservations.status` is the current state that every list and conflict query filters on.
-`reservation_approvals` records who decided, when, and the remarks. Reservation #12 shows why both are needed: it
-was **Approved** (approval row 7) and later **Cancelled** by the applicant (status on the reservation).
+`reservation_actions` records which administrator did what, and when: **Booked** (booked for an applicant),
+**Cancelled** (cancelled by an administrator; the reason is in `reservations.cancel_reason`, which the applicant sees)
+and **Rejected** (old history from the approval process that was removed; the note is the admin's remark).
+A cancellation by the applicant has no action row, so the app tells the two kinds of cancellation apart by this table.
+Example: #7 was cancelled by an administrator (action 3) to make room for #13, which the administrator booked (action 4).
 
 ### Indexes
 
 | Index | Table | Columns | Used by |
 |---|---|---|---|
-| `idx_res_venue_status_time` | reservations | venue_id, status, start_at, end_at | Conflict check on submit and on approval |
+| `idx_res_venue_status_time` | reservations | venue_id, status, start_at, end_at | Conflict check when booking (applicant or admin) |
 | `idx_res_user_start` | reservations | user_id, start_at | My Reservations list |
 | `idx_blocked_venue_time` | blocked_periods | venue_id, start_at, end_at | Conflict check and venue schedule |
 | `idx_venues_active_capacity` | venues | is_active, capacity | Venue search (active only, minimum capacity) |
-| `idx_approvals_admin` | reservation_approvals | admin_id, decided_at | Reports / audit by admin |
+| `idx_actions_admin` | reservation_actions | admin_id, acted_at | Audit of admin actions |
 | `idx_users_role`, `idx_blocked_creator` | users, blocked_periods | role_id, created_by | Foreign-key lookups (Oracle does not index FK columns automatically) |
 
 ## 2. Business rules the application must enforce
 
 1. **Overlap rule:** two time ranges clash when `new.start_at < existing.end_at AND new.end_at > existing.start_at`.
    Touching ranges (one ends 17:00, next starts 17:00) do **not** clash.
-2. A slot is blocked by **Approved** reservations and **blocked_periods**. **Pending does not block.**
-3. The check runs on submit **and again on approval**, inside a transaction that first runs
-   `SELECT ... FROM venues WHERE venue_id = ? FOR UPDATE`.
+2. A slot is taken by **Approved** reservations and **blocked_periods**. Cancelled and Rejected rows do not block.
+3. **A booking is Approved at once** when the time is free. The check runs again inside a transaction that first runs
+   `SELECT ... FROM venues WHERE venue_id = ? FOR UPDATE`, so two people can never get the same time.
 4. `start_at` must be in the future; `end_at` must be after `start_at`; `expected_attendees` must not exceed `venues.capacity`.
+   Purpose needs **at least 3 letters** (max 500 characters); activity name 5–150 characters.
 5. Only active venues can be searched or booked. Only `Active` users can log in.
    There is no self-registration: administrators create accounts (Users page) and set their role and first password.
-6. An applicant can cancel only **their own, upcoming, Pending or Approved** reservation, and must give a reason.
-7. A blocked period cannot overlap an **Approved** reservation of the same venue.
-8. Reject requires remarks (also enforced by `chk_approvals_remarks`).
+6. An applicant can cancel only **their own, upcoming, Approved** booking, and must give a reason.
+7. An administrator can cancel any upcoming Approved booking and must give a reason (5–255 characters) that the
+   applicant sees; a `Cancelled` action row is written.
+8. An administrator can **book for any active applicant**. If the time clashes with Approved bookings, the admin confirms
+   one reason and those bookings are cancelled in the same transaction (all or nothing; `Cancelled` + `Booked` action rows).
+   A clash with a **blocked period** is never overridden.
+9. A blocked period cannot overlap an **Approved** reservation of the same venue.
 
 ## 3. Seed data (use exactly this in the mockups)
 
-Reference "today" for every mockup: **Sunday 15 November 2026**.
+All bookings and blocked periods are in **Nov–Dec 2027**, so they are upcoming when the demo runs. Created, cancelled
+and action times stay in Nov 2026 (they already happened). Reference "today" for the mockups: **Sunday 14 November 2027**.
 
 ### Users
 
@@ -131,39 +139,51 @@ Reference "today" for every mockup: **Sunday 15 November 2026**.
 
 | ID | Venue | From | To | Reason | Created by |
 |---|---|---|---|---|---|
-| 1 | DK-A01 Lecture Hall A | 20 Nov 2026 08:00 | 20 Nov 2026 13:00 | Faculty examination | Nurul Huda |
-| 2 | MPH-01 Multipurpose Hall | 5 Dec 2026 08:00 | 6 Dec 2026 18:00 | Convocation rehearsal | Nurul Huda |
-| 3 | BS-201 Seminar Room 2.01 | 27 Nov 2026 14:00 | 27 Nov 2026 17:00 | Air-conditioning maintenance | Farid Hakim |
+| 1 | DK-A01 Lecture Hall A | 19 Nov 2027 08:00 | 19 Nov 2027 13:00 | Faculty examination | Nurul Huda |
+| 2 | MPH-01 Multipurpose Hall | 4 Dec 2027 08:00 | 5 Dec 2027 18:00 | Convocation rehearsal | Nurul Huda |
+| 3 | BS-201 Seminar Room 2.01 | 26 Nov 2027 14:00 | 26 Nov 2027 17:00 | Air-conditioning maintenance | Farid Hakim |
 
 ### Reservations
 
-| ID | Applicant | Venue | Activity | Date, time | Pax | Status | Admin remarks / cancel reason |
+| ID | Applicant | Venue | Activity | Date, time (2027) | Pax | Status | Note / cancel reason |
 |---|---|---|---|---|---|---|---|
-| 1 | Aina | DK-A01 | Programming Club Talk: Introduction to Java | 25 Nov, 14:00–17:00 | 120 | Approved | Approved. Please return the hall keys to the security counter by 5:30 pm. |
-| 2 | Aina | BS-201 | Enterprise Programming Study Group | 18 Nov, 10:00–12:00 | 25 | Pending | none |
-| 3 | Aina | MPH-01 | Cultural Night Rehearsal | 5 Dec, 19:00–22:00 | 300 | Rejected | Hall is reserved for convocation rehearsal on 5-6 Dec. Please choose another date. |
-| 4 | Aina | MR-L1 | Club Committee Meeting | 10 Nov, 15:00–16:30 | 12 | Cancelled | Reason: Meeting moved online. |
-| 5 | Aina | LAB-C3 | Hackathon Briefing | 10 Dec, 09:00–12:00 | 30 | Pending | none |
-| 6 | Aina | BS-201 | Peer Tutoring Session | 4 Nov, 10:00–12:00 | 20 | Approved | none |
-| 7 | Daniel | DK-A01 | Robotics Workshop | 25 Nov, 15:00–18:00 | 150 | Pending | none (**overlaps #1**) |
-| 8 | Priya | MPH-01 | Charity Bazaar Briefing | 28 Nov, 09:00–12:00 | 250 | Pending | none |
-| 9 | Hafiz | MR-L1 | Department Meeting | 19 Nov, 09:00–11:00 | 15 | Approved | none |
-| 10 | Daniel | DK-A01 | AI Awareness Talk | 20 Nov, 14:00–17:00 | 150 | Approved | Approved. The hall is blocked until 1:00 pm for an examination; set up from 1:30 pm only. |
-| 11 | Priya | DK-A01 | Debate Practice | 12 Nov, 14:00–16:00 | 80 | Rejected | Expected attendees not confirmed by the club advisor. |
-| 12 | Hafiz | BS-201 | Research Seminar | 2 Dec, 14:00–16:00 | 35 | Cancelled | Reason: Invited speaker is unavailable. (was Approved first) |
+| 1 | Aina | DK-A01 | Programming Club Talk: Introduction to Java | Wed 24 Nov, 14:00–17:00 | 120 | Approved | none |
+| 2 | Aina | BS-201 | Enterprise Programming Study Group | Wed 17 Nov, 10:00–12:00 | 25 | Approved | none |
+| 3 | Aina | MPH-01 | Cultural Night Rehearsal | Sat 4 Dec, 19:00–22:00 | 300 | Rejected | Hall is reserved for convocation rehearsal on 4-5 Dec. Please choose another date. (old history) |
+| 4 | Aina | MR-L1 | Club Committee Meeting | Tue 9 Nov, 15:00–16:30 | 12 | Cancelled | Her reason: Meeting moved online. |
+| 5 | Aina | LAB-C3 | Hackathon Briefing | Thu 9 Dec, 09:00–12:00 | 30 | Approved | none |
+| 6 | Aina | BS-201 | Peer Tutoring Session | Wed 3 Nov, 10:00–12:00 | 20 | Approved | none |
+| 7 | Daniel | DK-A01 | Robotics Workshop | Wed 24 Nov, 17:00–20:00 | 150 | Cancelled | **Cancelled by administrator:** Lecture Hall A is needed for the Faculty Town Hall with the Dean. Sorry, please book another time. |
+| 8 | Priya | MPH-01 | Charity Bazaar Briefing | Sat 27 Nov, 09:00–12:00 | 250 | Approved | none |
+| 9 | Hafiz | MR-L1 | Department Meeting | Thu 18 Nov, 09:00–11:00 | 15 | Approved | none |
+| 10 | Daniel | DK-A01 | AI Awareness Talk | Fri 19 Nov, 14:00–17:00 | 150 | Approved | none |
+| 11 | Priya | DK-A01 | Debate Practice | Thu 11 Nov, 14:00–16:00 | 80 | Rejected | Expected attendees not confirmed by the club advisor. (old history) |
+| 12 | Hafiz | BS-201 | Research Seminar | Wed 1 Dec, 14:00–16:00 | 35 | Cancelled | His reason: Invited speaker is unavailable. |
+| 13 | Hafiz | DK-A01 | Faculty Town Hall with the Dean | Wed 24 Nov, 17:00–20:00 | 180 | Approved | **Booked for you by an administrator** (replaced #7) |
 
-All dates are 2026. Totals: **4 Pending, 4 Approved, 2 Rejected, 2 Cancelled**.
+Totals: **8 Approved, 3 Cancelled, 2 Rejected** (no Pending).
 
-### Derived numbers the mockups should show
+### Admin actions (`reservation_actions`)
 
-| Figure | Value | How |
+| ID | Reservation | Admin | Action | Note | When |
+|---|---|---|---|---|---|
+| 1 | #3 | Farid Hakim | Rejected | Hall is reserved for convocation rehearsal on 4-5 Dec. Please choose another date. | 6 Nov 2026 |
+| 2 | #11 | Farid Hakim | Rejected | Expected attendees not confirmed by the club advisor. | 4 Nov 2026 |
+| 3 | #7 | Nurul Huda | Cancelled | (reason is in `reservations.cancel_reason`) | 14 Nov 2026 10:00 |
+| 4 | #13 | Nurul Huda | Booked | Booked for the Dean's office. | 14 Nov 2026 10:00 |
+
+### Derived numbers
+
+| Figure | Live app (any day before Nov 2027) | Mockups ("today" = 14 Nov 2027) |
 |---|---|---|
-| Pending requests | 4 | #2, #5, #7, #8 |
-| Approved this month (Nov 2026) | 4 | #1, #6, #9, #10 |
-| Active venues | 5 | all except OC-01 |
-| Upcoming blocked periods | 3 | all three start after 15 Nov |
-| Total booked hours (Approved) | 10 h | 3 + 2 + 2 + 3 |
-| Aina's reservations | 6 | #1–#6; Cancel enabled on #1, #2, #5 only (own, upcoming, Pending/Approved) |
+| Upcoming bookings (Approved, not started) | 8 | 7 (#6 on 3 Nov is past) |
+| Approved in Nov 2027 | 7: #1, #2, #6, #8, #9, #10, #13 (18 h) | same |
+| Total booked hours, all Approved | 21 h (3 + 2 + 3 + 2 + 3 + 2 + 3 + 3) | same |
+| Active venues | 5 (all except OC-01) | same |
+| Upcoming blocked periods | 3 | 3 |
+| Aina's reservations | 6 (#1–#6); Cancel enabled on #1, #2, #5, #6 | 6; Cancel enabled on #1, #2, #5 only |
+
+The report page defaults to this month and next; choose **1 Nov – 31 Dec 2027** to see all 13 rows (8 Approved, 21 h).
 
 ## 4. Scenarios built into the data (for mockups and later testing)
 
@@ -171,10 +191,12 @@ All dates are 2026. Totals: **4 Pending, 4 Approved, 2 Rejected, 2 Cancelled**.
 |---|---|
 | Inactive account cannot log in | User 7 Siti Mariam |
 | Inactive venue hidden from search | Venue 6 OC-01 |
-| Venue schedule shows a blocked period **and** an approved booking on the same day | DK-A01 on 20 Nov: blocked 08:00–13:00 (exam), approved #10 14:00–17:00 |
-| Availability **conflict** example | Applicant checks DK-A01, 20 Nov, 15:00–18:00 → overlaps #10. Free alternative: 17:00 onwards |
-| Admin automatic conflict check | Pending #7 overlaps Approved #1 (DK-A01, 25 Nov) → approving #7 must fail |
-| Blocked-period overlap error | Admin adds block DK-A01, 25 Nov 13:00–15:00 → overlaps Approved #1 |
+| Venue schedule shows a blocked period **and** an approved booking on the same day | DK-A01 on 19 Nov 2027: blocked 08:00–13:00 (exam), approved #10 14:00–17:00 |
+| Availability **conflict** example | Applicant checks DK-A01, 19 Nov 2027, 15:00–18:00 → overlaps #10. Free alternative: 17:00 onwards |
+| Admin cancels a booking | Daniel's #7 shows "Cancelled by administrator" and the reason in his My Reservations |
+| Admin books over a clash | #13 replaced #7 (DK-A01, 24 Nov 2027 17:00–20:00). Booking DK-A01 19 Nov 14:00–17:00 for someone lists #10 to cancel |
+| Admin booking refused by a blocked period | DK-A01, 19 Nov 2027 09:00–11:00 overlaps the exam block |
+| Blocked-period overlap error | Admin adds block DK-A01, 24 Nov 2027 13:00–15:00 → overlaps Approved #1 |
 | Duplicate venue code error | Add/Edit a venue with code `BS-201` → "Venue code already exists" |
-| Reject decided because of a later blocked period | #3 rejected; block #2 created afterwards on the same date |
-| Approved, then cancelled | #12 (approval row 7 + Cancelled status) |
+| Old history | #3 and #11 are Rejected from the removed approval process (each has a Rejected action with a note) |
+| Cancelled by the applicant | #4 and #12 (no action row) |

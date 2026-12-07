@@ -29,7 +29,7 @@ import vrs.util.Validator;
  *   GET              step 2 "Details" for a slot chosen on the venue page
  *   POST step=review step 3 "Review" (after server validation of the details)
  *   POST step=edit   back to step 2 with the typed values
- *   POST step=submit create the Pending reservation (transaction + re-check), then go to My Reservations
+ *   POST step=submit book the slot (Approved at once; transaction + re-check), then go to My Reservations
  */
 @WebServlet("/reservations/new")
 public class ReservationFormServlet extends HttpServlet {
@@ -90,7 +90,7 @@ public class ReservationFormServlet extends HttpServlet {
             if ("submit".equals(step)) {
                 try {
                     long id = reservations.submit(user.getId(), v.getId(), slot, activity, purpose);
-                    Flash.success(req, "Request #" + id + " is sent! It is Pending for now, and the administrator's decision will show up here.");
+                    Flash.success(req, "Booking #" + id + " is confirmed! The venue is reserved for you. You can see it here.");
                     res.sendRedirect(req.getContextPath() + "/my-reservations?highlight=" + id);
                 } catch (BookingException e) {
                     show(req, res, v, slot, "details", activity, purpose, e.getFieldErrors(), e.getMessage());

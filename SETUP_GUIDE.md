@@ -210,7 +210,7 @@ In the VRS connection run (Ctrl+Enter / Cmd+Enter):
 SELECT status, COUNT(*) FROM reservations GROUP BY status;
 ```
 
-You should see Approved 4, Cancelled 2, Pending 4, Rejected 2.
+You should see Approved 8, Cancelled 3, Rejected 2.
 
 ---
 
@@ -295,22 +295,26 @@ All test passwords are `Password123!`
 
 | Email | Role | What to try |
 |---|---|---|
-| `aina@student.example.edu.my` | Applicant | Find a venue, check a time, send a request, cancel a booking |
-| `huda.admin@staff.example.edu.my` | Administrator | Approve or reject requests, manage venues, users and reports |
+| `aina@student.example.edu.my` | Applicant | Find a venue, check a time, book it, cancel a booking |
+| `huda.admin@staff.example.edu.my` | Administrator | See and cancel bookings, book for a user, manage venues, users and reports |
 | `siti@student.example.edu.my` | Applicant (inactive) | Shows the "account is inactive" message: this is on purpose |
 
 A short demo that works on any date:
 
 1. As **Aina**: Venues → pick **Lecture Hall A** → choose a date next week, 10:00–12:00, 50 attendees →
-   **Check availability** → it is free → continue and **send** the request. It appears as **Pending** in My Reservations.
-2. Log out, log in as the **admin**: **Requests** → select the new request → the automatic check is clear → **Approve**.
-3. Log in as **Aina** again: the request is now **Approved**. Check the same venue and time again: the system now
-   shows a **clash** and suggests free times.
-4. As the **admin**: **Venues & Blocked Periods → Blocked periods → Add** a block on that venue and time: it is refused,
-   because it overlaps the approved booking.
+   **Check availability** → it is free → continue, write a purpose of at least 3 letters and **Book now**.
+   It appears as **Approved** in My Reservations straight away.
+2. Check the same venue and time again: the system now shows a **clash** and suggests free times.
+3. Log out, log in as the **admin**: **Bookings** shows Aina's new booking. Click **Book for a user**, choose
+   **Daniel Lim**, the same venue and time → the form lists Aina's booking and asks for a reason →
+   **Cancel 1 booking and book**.
+4. Log in as **Aina** again: her booking is **Cancelled** and the Notes column says "Cancelled by administrator" with
+   the reason. (The admin can also cancel a booking directly from the **Bookings** page.)
+5. As the **admin**: **Venues & Blocked Periods → Blocked periods → Add** a block on that venue and time: it is refused,
+   because it overlaps Daniel's approved booking.
 
-> The dummy data is dated around **November 2026**. Once those dates have passed, the old bookings show as
-> "Already past" and can no longer be approved or cancelled. That is normal: create new bookings as above.
+> The dummy bookings are dated **November–December 2027**, so they are still upcoming when you run the demo.
+> The Report page starts with this month and next; set **From 1 Nov 2027 – To 31 Dec 2027** to see them all.
 
 ---
 

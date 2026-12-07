@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="assets/app.css">
 </head>
-<body data-states="default=All reservations (page 1 of 2)|page2=Page 2|filtered=Filtered: Approved in Nov 2026|invalid=Invalid date range">
+<body data-states="default=All reservations (page 1 of 2)|page2=Page 2|filtered=Filtered: Approved in Nov 2027|invalid=Invalid date range">
 
 <!-- JSP: include /WEB-INF/jspf/navbar_admin.jspf (active = reports) -->
 <nav class="navbar navbar-expand-lg navbar-light vrs-navbar">
@@ -28,7 +28,7 @@
     <div class="collapse navbar-collapse" id="mainNav">
       <ul class="navbar-nav me-auto ms-lg-4 gap-lg-1">
         <li class="nav-item"><a class="nav-link" href="admin_dashboard.html"><i class="bi bi-speedometer2" aria-hidden="true"></i>Dashboard</a></li>
-        <li class="nav-item"><a class="nav-link" href="admin_requests.html"><i class="bi bi-inbox" aria-hidden="true"></i>Requests <span class="badge rounded-pill status-pending">4</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="admin_bookings.html"><i class="bi bi-calendar-check" aria-hidden="true"></i>Bookings</a></li>
         <li class="nav-item"><a class="nav-link" href="admin_venues.html"><i class="bi bi-buildings" aria-hidden="true"></i>Venues &amp; Blocked Periods</a></li>
         <li class="nav-item"><a class="nav-link" href="admin_users.html"><i class="bi bi-people" aria-hidden="true"></i>Users</a></li>
         <li class="nav-item"><a class="nav-link active" aria-current="page" href="admin_reports.html"><i class="bi bi-bar-chart-line" aria-hidden="true"></i>Reports</a></li>
@@ -67,7 +67,7 @@
     <!-- Print-only header -->
     <div class="print-only mb-3">
       <h1 class="h4 fw-bold mb-1">VRS Reservation Report</h1>
-      <div class="small">Generated Sun, 15 Nov 2026 by Nurul Huda (dummy) &middot; Filters: <span id="printFilters">All venues, all statuses, 01/11/2026 &ndash; 31/12/2026</span></div>
+      <div class="small">Generated Sun, 14 Nov 2027 by Nurul Huda (dummy) &middot; Filters: <span id="printFilters">All venues, all statuses, 01/11/2027 &ndash; 31/12/2027</span></div>
     </div>
 
     <!-- Filters. JSP: GET /admin/reports?venueId=&status=&from=&to=&q=&sort=&dir=&page= -->
@@ -89,17 +89,17 @@
           <label for="fStatus" class="form-label">Status</label>
           <select id="fStatus" class="form-select" data-state-value="filtered:Approved">
             <option value="">All statuses</option>
-            <option>Pending</option><option>Approved</option><option>Rejected</option><option>Cancelled</option>
+            <option>Approved</option><option>Cancelled</option><option>Rejected</option>
           </select>
         </div>
         <div class="col-6 col-md-3 col-xl-2">
           <label for="fFrom" class="form-label">From</label>
-          <input type="date" id="fFrom" class="form-control" value="2026-11-01" required data-state-value="invalid:2026-12-31">
+          <input type="date" id="fFrom" class="form-control" value="2027-11-01" required data-state-value="invalid:2027-12-31">
           <div class="invalid-feedback">Required.</div>
         </div>
         <div class="col-6 col-md-3 col-xl-2">
           <label for="fTo" class="form-label">To</label>
-          <input type="date" id="fTo" class="form-control" value="2026-12-31" required data-state-value="invalid:2026-11-01|filtered:2026-11-30" data-invalid-state="invalid">
+          <input type="date" id="fTo" class="form-control" value="2027-12-31" required data-state-value="invalid:2027-11-01|filtered:2027-11-30" data-invalid-state="invalid">
           <div class="invalid-feedback">"To" date must be on or after the "From" date.</div>
         </div>
         <div class="col-6 col-md-5 col-xl-3">
@@ -115,9 +115,9 @@
 
     <!-- Summary chips -->
     <div class="row row-cols-1 row-cols-sm-3 g-3 mb-3" aria-live="polite">
-      <div class="col"><div class="sum-chip"><i class="bi bi-list-check" style="background:var(--vrs-primary-soft);color:var(--vrs-primary)" aria-hidden="true"></i><div><div class="v" id="sTotal">12</div><div class="l">Total reservations</div></div></div></div>
-      <div class="col"><div class="sum-chip"><i class="bi bi-check2-circle" style="background:#d1e7dd;color:#146c43" aria-hidden="true"></i><div><div class="v" id="sApproved">4</div><div class="l">Approved</div></div></div></div>
-      <div class="col"><div class="sum-chip"><i class="bi bi-clock-history" style="background:#fff3cd;color:#997404" aria-hidden="true"></i><div><div class="v" id="sHours">10 h</div><div class="l">Total booked hours (approved)</div></div></div></div>
+      <div class="col"><div class="sum-chip"><i class="bi bi-list-check" style="background:var(--vrs-primary-soft);color:var(--vrs-primary)" aria-hidden="true"></i><div><div class="v" id="sTotal">13</div><div class="l">Total reservations</div></div></div></div>
+      <div class="col"><div class="sum-chip"><i class="bi bi-check2-circle" style="background:#d1e7dd;color:#146c43" aria-hidden="true"></i><div><div class="v" id="sApproved">8</div><div class="l">Approved</div></div></div></div>
+      <div class="col"><div class="sum-chip"><i class="bi bi-clock-history" style="background:#fff3cd;color:#997404" aria-hidden="true"></i><div><div class="v" id="sHours">21 h</div><div class="l">Total booked hours (approved)</div></div></div></div>
     </div>
 
     <section class="vrs-card" aria-label="Report results">
@@ -140,7 +140,7 @@
         </table>
       </div>
       <div class="table-foot">
-        <span id="repShowing">Showing 1&ndash;10 of 12</span>
+        <span id="repShowing">Showing 1&ndash;10 of 13</span>
         <nav aria-label="Report pages"><ul class="pagination pagination-sm" id="repPages"></ul></nav>
       </div>
     </section>
@@ -161,23 +161,24 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 <script src="assets/app.js"></script>
 <script>
-  /* Mockup only: all 12 reservations from seed.sql. The real page filters, sorts and pages in SQL (Oracle: OFFSET n ROWS FETCH NEXT 10 ROWS ONLY). */
+  /* Mockup only: all 13 reservations from seed.sql. The real page filters, sorts and pages in SQL (Oracle: OFFSET n ROWS FETCH NEXT 10 ROWS ONLY). */
   (function () {
     const DATA = [
-      [6, "2026-11-04", "10:00", "12:00", "BS-201", "Peer Tutoring Session", "Aina Sofea (dummy)", 20, "Approved"],
-      [4, "2026-11-10", "15:00", "16:30", "MR-L1", "Club Committee Meeting", "Aina Sofea (dummy)", 12, "Cancelled"],
-      [11, "2026-11-12", "14:00", "16:00", "DK-A01", "Debate Practice", "Priya Nair (dummy)", 80, "Rejected"],
-      [2, "2026-11-18", "10:00", "12:00", "BS-201", "Enterprise Programming Study Group", "Aina Sofea (dummy)", 25, "Pending"],
-      [9, "2026-11-19", "09:00", "11:00", "MR-L1", "Department Meeting", "Hafiz Rahman (dummy)", 15, "Approved"],
-      [10, "2026-11-20", "14:00", "17:00", "DK-A01", "AI Awareness Talk", "Daniel Lim (dummy)", 150, "Approved"],
-      [1, "2026-11-25", "14:00", "17:00", "DK-A01", "Programming Club Talk: Introduction to Java", "Aina Sofea (dummy)", 120, "Approved"],
-      [7, "2026-11-25", "15:00", "18:00", "DK-A01", "Robotics Workshop", "Daniel Lim (dummy)", 150, "Pending"],
-      [8, "2026-11-28", "09:00", "12:00", "MPH-01", "Charity Bazaar Briefing", "Priya Nair (dummy)", 250, "Pending"],
-      [12, "2026-12-02", "14:00", "16:00", "BS-201", "Research Seminar", "Hafiz Rahman (dummy)", 35, "Cancelled"],
-      [3, "2026-12-05", "19:00", "22:00", "MPH-01", "Cultural Night Rehearsal", "Aina Sofea (dummy)", 300, "Rejected"],
-      [5, "2026-12-10", "09:00", "12:00", "LAB-C3", "Hackathon Briefing", "Aina Sofea (dummy)", 30, "Pending"],
+      [6, "2027-11-03", "10:00", "12:00", "BS-201", "Peer Tutoring Session", "Aina Sofea (dummy)", 20, "Approved"],
+      [4, "2027-11-09", "15:00", "16:30", "MR-L1", "Club Committee Meeting", "Aina Sofea (dummy)", 12, "Cancelled"],
+      [11, "2027-11-11", "14:00", "16:00", "DK-A01", "Debate Practice", "Priya Nair (dummy)", 80, "Rejected"],
+      [2, "2027-11-17", "10:00", "12:00", "BS-201", "Enterprise Programming Study Group", "Aina Sofea (dummy)", 25, "Approved"],
+      [9, "2027-11-18", "09:00", "11:00", "MR-L1", "Department Meeting", "Hafiz Rahman (dummy)", 15, "Approved"],
+      [10, "2027-11-19", "14:00", "17:00", "DK-A01", "AI Awareness Talk", "Daniel Lim (dummy)", 150, "Approved"],
+      [1, "2027-11-24", "14:00", "17:00", "DK-A01", "Programming Club Talk: Introduction to Java", "Aina Sofea (dummy)", 120, "Approved"],
+      [7, "2027-11-24", "17:00", "20:00", "DK-A01", "Robotics Workshop", "Daniel Lim (dummy)", 150, "Cancelled"],
+      [13, "2027-11-24", "17:00", "20:00", "DK-A01", "Faculty Town Hall with the Dean", "Hafiz Rahman (dummy)", 180, "Approved"],
+      [8, "2027-11-27", "09:00", "12:00", "MPH-01", "Charity Bazaar Briefing", "Priya Nair (dummy)", 250, "Approved"],
+      [12, "2027-12-01", "14:00", "16:00", "BS-201", "Research Seminar", "Hafiz Rahman (dummy)", 35, "Cancelled"],
+      [3, "2027-12-04", "19:00", "22:00", "MPH-01", "Cultural Night Rehearsal", "Aina Sofea (dummy)", 300, "Rejected"],
+      [5, "2027-12-09", "09:00", "12:00", "LAB-C3", "Hackathon Briefing", "Aina Sofea (dummy)", 30, "Approved"],
     ];
-    const ICON = { Pending: "bi-hourglass-split", Approved: "bi-check-circle", Rejected: "bi-x-circle", Cancelled: "bi-slash-circle" };
+    const ICON = { Approved: "bi-check-circle", Rejected: "bi-x-circle", Cancelled: "bi-slash-circle" };
     const PAGE = 10;
     const $ = (id) => document.getElementById(id);
     const f = $("repForm"), body = $("repBody");
@@ -233,7 +234,7 @@
     $("repPages").addEventListener("click", (ev) => { const a = ev.target.closest("[data-page]"); if (!a) return; ev.preventDefault(); page = Number(a.dataset.page); apply(); });
     document.querySelectorAll("#reportTable th.sortable").forEach((th) => th.addEventListener("click", () => setTimeout(apply, 0)));
     $("resetBtn").addEventListener("click", () => { f.reset(); f.classList.remove("was-validated"); $("fTo").classList.remove("is-invalid"); page = 1; apply(); });
-    document.addEventListener("DOMContentLoaded", () => { if (VRS.state !== "invalid") apply(); else { page = 1; $("fFrom").value = "2026-11-01"; $("fTo").value = "2026-12-31"; apply(); $("fFrom").value = "2026-12-31"; $("fTo").value = "2026-11-01"; } });
+    document.addEventListener("DOMContentLoaded", () => { if (VRS.state !== "invalid") apply(); else { page = 1; $("fFrom").value = "2027-11-01"; $("fTo").value = "2027-12-31"; apply(); $("fFrom").value = "2027-12-31"; $("fTo").value = "2027-11-01"; } });
   })();
 </script>
 </body>
