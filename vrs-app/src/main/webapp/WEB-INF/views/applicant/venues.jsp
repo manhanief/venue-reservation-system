@@ -1,6 +1,6 @@
 <%@ include file="/WEB-INF/jspf/init.jspf" %>
 <%-- 5.2a Venues, applicant home (Flow 2, steps 2.2–2.8).
-     Request attributes: venues, keyword, minCapacity, date, dateLabel, today, errors, filtered, pendingCount. --%>
+     Request attributes: venues, keyword, minCapacity, date, dateLabel, today, errors, filtered, upcomingCount. --%>
 <c:set var="pageTitle" value="Find a venue" />
 <c:set var="activeNav" value="venues" />
 <!doctype html>
@@ -24,7 +24,7 @@
     </div>
     <a href="${ctx}/my-reservations" class="btn btn-outline-primary btn-sm">
       <i class="bi bi-calendar-check me-1" aria-hidden="true"></i>My Reservations
-      <c:if test="${pendingCount > 0}"><span class="badge rounded-pill status-pending ms-1"><c:out value="${pendingCount}" /> pending</span></c:if>
+      <c:if test="${upcomingCount > 0}"><span class="badge rounded-pill status-approved ms-1"><c:out value="${upcomingCount}" /> upcoming</span></c:if>
     </a>
   </div>
 </header>

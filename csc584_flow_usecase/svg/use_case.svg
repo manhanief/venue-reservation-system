@@ -27,17 +27,17 @@
 <text x="520" y="560" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">«include»</text>
 <path d="M480.0,644 L562,610" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
 <text x="520" y="650" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">«include»</text>
-<path d="M840.0,458 L752,586" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
-<text x="770" y="500" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">«include»</text>
+<path d="M840.0,590 L758,594" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<text x="800" y="582" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">«include»</text>
 <path d="M840.0,722 L754,612" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
 <text x="770" y="690" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">«include»</text>
 <path d="M385,618.0 L385,582.0" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
 <text x="330" y="594" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">«include»</text>
 <path d="M385,794.0 L385,758.0" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
 <text x="330" y="770" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">«extend»</text>
-<path d="M935,484.0 L935,498.0" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M935,498.0 L935,484.0" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
 <text x="990" y="495" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">«extend»</text>
-<path d="M935,564.0 L935,550.0" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<path d="M935,550.0 L935,564.0" fill="none" stroke="#334155" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
 <text x="990" y="561" font-family="Helvetica, Arial, sans-serif" font-size="11.5" fill="#334155" text-anchor="middle">«extend»</text>
 <ellipse cx="660" cy="165" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
 <text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="660" y="169.5">Log in</tspan></text>
@@ -52,7 +52,7 @@
 <ellipse cx="385" cy="556" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
 <text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="385" y="560.5">Check availability</tspan></text>
 <ellipse cx="385" cy="644" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
-<text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="385" y="648.5">Submit reservation</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="385" y="641.0">Book a venue</tspan><tspan x="385" y="656.0">(approved at once)</tspan></text>
 <ellipse cx="385" cy="732" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
 <text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="385" y="736.5">View my reservations</tspan></text>
 <ellipse cx="385" cy="820" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
@@ -60,11 +60,11 @@
 <ellipse cx="935" cy="392" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
 <text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="935" y="396.5">View dashboard</tspan></text>
 <ellipse cx="935" cy="458" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
-<text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="935" y="462.5">Approve request</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="935" y="455.0">View upcoming</tspan><tspan x="935" y="470.0">bookings</tspan></text>
 <ellipse cx="935" cy="524" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
-<text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="935" y="521.0">Review pending</tspan><tspan x="935" y="536.0">requests</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="935" y="521.0">Cancel booking</tspan><tspan x="935" y="536.0">(reason required)</tspan></text>
 <ellipse cx="935" cy="590" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
-<text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="935" y="594.5">Reject request</tspan></text>
+<text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="935" y="594.5">Book for a user</tspan></text>
 <ellipse cx="935" cy="656" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>
 <text font-family="Helvetica, Arial, sans-serif" font-size="12.5" fill="#0f172a" text-anchor="middle"><tspan x="935" y="653.0">Manage venues</tspan><tspan x="935" y="668.0">(add, edit, deactivate)</tspan></text>
 <ellipse cx="935" cy="722" rx="95.0" ry="26.0" fill="#eef4fb" stroke="#2f5c8a" stroke-width="1.6"/>

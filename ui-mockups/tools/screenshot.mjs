@@ -34,11 +34,15 @@ const SHOTS = [
   ["5.4_my_reservations_submitted_toast", "my_reservations.html", "submitted", 1440],
   ["5.4_my_reservations_cancel_modal_error", "my_reservations.html", "cancelerror", 1440],
   ["5.4_my_reservations_cancelled_toast", "my_reservations.html", "cancelled", 1440],
+  ["5.4_my_reservations_cancelled_by_admin", "my_reservations.html", "admincancel", 1440],
   ["5.5a_admin_dashboard", "admin_dashboard.html", "", 1440],
-  ["5.5b_admin_requests_conflict", "admin_requests.html", "", 1440],
-  ["5.5b_admin_requests_no_conflict", "admin_requests.html", "clean", 1440],
-  ["5.5b_admin_requests_approve_modal", "admin_requests.html", "approve", 1440],
-  ["5.5b_admin_requests_reject_modal_error", "admin_requests.html", "rejecterror", 1440],
+  ["5.5b_admin_bookings", "admin_bookings.html", "", 1440],
+  ["5.5b_admin_bookings_cancel_modal", "admin_bookings.html", "cancel", 1440],
+  ["5.5b_admin_bookings_cancel_modal_error", "admin_bookings.html", "cancelerror", 1440],
+  ["5.5b_admin_bookings_replaced_toast", "admin_bookings.html", "replaced", 1440],
+  ["5.5d_admin_book_for_user", "admin_book_for_user.html", "", 1440],
+  ["5.5d_admin_book_for_user_clash", "admin_book_for_user.html", "clash", 1440],
+  ["5.5d_admin_book_for_user_clash_reason_error", "admin_book_for_user.html", "clasherror", 1440],
   ["5.5c_admin_reports", "admin_reports.html", "", 1440],
   ["5.5c_admin_reports_filtered", "admin_reports.html", "filtered", 1440],
   ["5.6_admin_venues", "admin_venues.html", "", 1440],
@@ -56,6 +60,7 @@ const SHOTS = [
   ["phone_390_my_reservations", "my_reservations.html", "", 390],
   ["phone_390_venues", "venues.html", "", 390],
   ["phone_390_admin_reports", "admin_reports.html", "", 390],
+  ["phone_390_admin_bookings", "admin_bookings.html", "", 390],
   ["0_storyboard_index", "index.html", "", 1440],
 ];
 
@@ -92,7 +97,7 @@ for (const [name, page, state, width] of jobs) {
   await send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: scale, mobile });
   const loaded = once("Page.loadEventFired");
   await send("Page.navigate", { url });
-  await loaded;
+  await Promise.race([loaded, sleep(15000)]); // never hang on one slow page
   await sleep(1300); // icons, modal fade-in, toast
   const { result } = await send("Runtime.evaluate", { expression: "Math.ceil(document.documentElement.scrollHeight)", returnByValue: true });
   const h = Math.max(result.value, mobile ? 700 : 900);

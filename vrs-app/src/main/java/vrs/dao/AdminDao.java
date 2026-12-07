@@ -11,26 +11,21 @@ import java.util.Optional;
 import vrs.model.Reservation;
 import vrs.util.ConnectionFactory;
 
-/** Read-only queries for the administrator screens (dashboard and pending requests). */
+/** Read-only queries for the administrator screens (dashboard and bookings). */
 public class AdminDao {
-
-    /** 1 when the reservation overlaps an Approved reservation or a blocked period of its venue. */
-    private static final String CONFLICT_FLAG =
-            "CASE WHEN EXISTS (SELECT 1 FROM reservations x WHERE x.venue_id = r.venue_id AND x.status = 'Approved' "
-          + "                   AND x.reservation_id <> r.reservation_id AND x.start_at < r.end_at AND x.end_at > r.start_at) "
-          + "       OR EXISTS (SELECT 1 FROM blocked_periods b WHERE b.venue_id = r.venue_id "
-          + "                   AND b.start_at < r.end_at AND b.end_at > r.start_at) THEN 1 ELSE 0 END AS has_conflict";
 
     private static final String SELECT_DETAIL =
             "SELECT r.reservation_id, r.user_id, r.venue_id, r.activity_name, r.purpose, r.expected_attendees, "
-          + "       r.start_at, r.end_at, r.status, r.created_at, u.full_name, u.email, "
-          + "       v.venue_code, v.venue_name, v.location, v.capacity, v.is_active, " + CONFLICT_FLAG + " "
+          + "       r.start_at, r.end_at, r.status, r.created_at, r.cancel_reason, u.full_name, u.email, "
+          + "       v.venue_code, v.venue_name, v.location, v.capacity, v.is_active, " + ReservationDao.ACTION_COLUMNS
           + "  FROM reservations r JOIN users u ON u.user_id = r.user_id JOIN venues v ON v.venue_id = r.venue_id ";
 
-    /** Pending requests, oldest first (first come, first served), optionally filtered by a keyword. */
-    public List<Reservation> findPending(String keyword) throws SQLException {
-        StringBuilder sql = new StringBuilder(SELECT_DETAIL + "WHERE r.status = 'Pending'");
+    /** Upcoming Approved bookings (not started yet), soonest first, optionally filtered by a keyword
+     *  (activity, applicant or venue code). These are the bookings an administrator may cancel. */
+    public List<Reservation> findUpcomingBookings(String keyword, LocalDateTime now) throws SQLException {
+        StringBuilder sql = new StringBuilder(SELECT_DETAIL + "WHERE r.status = 'Approved' AND r.start_at > ?");
         List<Object> params = new ArrayList<>();
+        params.add(now);
         if (keyword != null && !keyword.isBlank()) {
             String like = "%" + VenueDao.escapeLike(keyword.trim().toLowerCase()) + "%";
             sql.append(" AND (LOWER(r.activity_name) LIKE ? ESCAPE '\\' OR LOWER(u.full_name) LIKE ? ESCAPE '\\'"
@@ -39,13 +34,25 @@ public class AdminDao {
             params.add(like);
             params.add(like);
         }
-        sql.append(" ORDER BY r.created_at, r.reservation_id");
+        sql.append(" ORDER BY r.start_at, r.reservation_id");
         return list(sql.toString(), params);
     }
 
-    /** The newest Pending requests, for the dashboard. */
-    public List<Reservation> findLatestPending(int limit) throws SQLException {
-        return list(SELECT_DETAIL + "WHERE r.status = 'Pending' ORDER BY r.created_at DESC FETCH FIRST ? ROWS ONLY", List.of(limit));
+    /** Number of upcoming Approved bookings (dashboard card). */
+    public int countUpcomingBookings(LocalDateTime now) throws SQLException {
+        try (Connection c = ConnectionFactory.getConnection();
+             PreparedStatement ps = c.prepareStatement("SELECT COUNT(*) FROM reservations WHERE status = 'Approved' AND start_at > ?")) {
+            ps.setObject(1, now);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        }
+    }
+
+    /** The newest bookings (any status), for the dashboard "Latest bookings" list. */
+    public List<Reservation> findLatestBookings(int limit) throws SQLException {
+        return list(SELECT_DETAIL + "ORDER BY r.created_at DESC, r.reservation_id DESC FETCH FIRST ? ROWS ONLY", List.of(limit));
     }
 
     /** One reservation with applicant and venue details (any status). */
@@ -182,7 +189,10 @@ public class AdminDao {
         r.setVenueLocation(rs.getString("location"));
         r.setVenueCapacity(rs.getInt("capacity"));
         r.setVenueActive(rs.getInt("is_active") == 1);
-        r.setConflict(rs.getInt("has_conflict") == 1);
+        r.setCancelReason(rs.getString("cancel_reason"));
+        r.setAdminRemarks(rs.getString("remarks"));
+        r.setBookedByAdmin(rs.getInt("admin_booked") > 0);
+        r.setCancelledByAdmin(rs.getInt("admin_cancelled") > 0);
         return r;
     }
 }

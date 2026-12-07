@@ -1,7 +1,7 @@
 <%@ include file="/WEB-INF/jspf/init.jspf" %>
 <%-- 5.5a Admin dashboard (Flow 3, steps 3.2–3.3).
-     Attributes: pendingCount, pendingConflicts, approvedMonth, approvedHours, monthLabel, activeVenues, totalVenues,
-     inactiveCodes, blockedCount, blocked, latest, thisWeek, todayLabel, navPending. --%>
+     Attributes: upcomingCount, approvedMonth, approvedHours, monthLabel, activeVenues, totalVenues,
+     inactiveCodes, blockedCount, blocked, latest, thisWeek, todayLabel. --%>
 <c:set var="pageTitle" value="Dashboard" />
 <c:set var="activeNav" value="dashboard" />
 <!doctype html>
@@ -22,9 +22,9 @@
         </ol>
       </nav>
       <h1>Dashboard</h1>
-      <p class="lead-sm"><c:out value="${todayLabel}" /> &middot; requests waiting for you and what is coming up.</p>
+      <p class="lead-sm"><c:out value="${todayLabel}" /> &middot; what is booked and what is coming up.</p>
     </div>
-    <a href="${ctx}/admin/requests" class="btn btn-primary btn-sm"><i class="bi bi-inbox me-1" aria-hidden="true"></i>Review pending requests</a>
+    <a href="${ctx}/admin/bookings/new" class="btn btn-primary btn-sm"><i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>Book for a user</a>
   </div>
 </header>
 
@@ -33,18 +33,13 @@
 
     <div class="row row-cols-2 row-cols-xl-4 g-2 g-sm-3 mb-4">
       <div class="col">
-        <div class="vrs-card kpi-card kpi-pending">
+        <div class="vrs-card kpi-card kpi-upcoming">
           <div class="d-flex justify-content-between align-items-start">
-            <div><div class="kpi-value"><c:out value="${pendingCount}" /></div><div class="kpi-label mt-1">Pending requests</div></div>
-            <span class="kpi-icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+            <div><div class="kpi-value"><c:out value="${upcomingCount}" /></div><div class="kpi-label mt-1">Upcoming bookings</div></div>
+            <span class="kpi-icon"><i class="bi bi-calendar-check" aria-hidden="true"></i></span>
           </div>
-          <div class="kpi-sub">
-            <c:choose>
-              <c:when test="${pendingConflicts > 0}"><c:out value="${pendingConflicts}" /> overlap${pendingConflicts == 1 ? 's' : ''} an approved booking or block</c:when>
-              <c:otherwise>No conflicts found</c:otherwise>
-            </c:choose>
-          </div>
-          <a class="kpi-link" href="${ctx}/admin/requests">Review requests <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+          <div class="kpi-sub">Approved and not started yet</div>
+          <a class="kpi-link" href="${ctx}/admin/bookings">View bookings <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
         </div>
       </div>
       <div class="col">
@@ -86,36 +81,31 @@
 
     <div class="row g-4">
       <div class="col-xl-8">
-        <section class="vrs-card" aria-labelledby="pendTitle">
+        <section class="vrs-card" aria-labelledby="latestTitle">
           <div class="vrs-card-head d-flex justify-content-between align-items-center">
-            <h2 id="pendTitle" class="section-title"><i class="bi bi-inbox text-primary me-2" aria-hidden="true"></i>Latest pending requests</h2>
-            <a href="${ctx}/admin/requests" class="small fw-semibold">View all <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            <h2 id="latestTitle" class="section-title"><i class="bi bi-clock-history text-primary me-2" aria-hidden="true"></i>Latest bookings</h2>
+            <a href="${ctx}/admin/bookings" class="small fw-semibold">All upcoming <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
           </div>
           <c:choose>
             <c:when test="${empty latest}">
-              <p class="text-center text-muted-2 p-4 mb-0"><i class="bi bi-check2-all fs-4 d-block mb-1" aria-hidden="true"></i>No pending requests. Nice work!</p>
+              <p class="text-center text-muted-2 p-4 mb-0"><i class="bi bi-calendar fs-4 d-block mb-1" aria-hidden="true"></i>No bookings yet.</p>
             </c:when>
             <c:otherwise>
               <div class="table-responsive">
                 <table class="table vrs-table table-stack table-hover">
                   <thead>
-                    <tr><th scope="col">ID</th><th scope="col">Applicant</th><th scope="col">Activity &amp; venue</th><th scope="col">Date &amp; time</th><th scope="col" class="text-end">Pax</th><th scope="col">Check</th><th scope="col" class="text-end">Action</th></tr>
+                    <tr><th scope="col">ID</th><th scope="col">Applicant</th><th scope="col">Activity &amp; venue</th><th scope="col">Date &amp; time</th><th scope="col" class="text-end">Pax</th><th scope="col">Status</th></tr>
                   </thead>
                   <tbody>
                     <c:forEach items="${latest}" var="r">
                       <tr>
                         <td data-label="ID" class="fw-semibold">#<c:out value="${r.id}" /></td>
-                        <td data-label="Applicant"><c:out value="${r.applicantName}" /><div class="small text-muted-2"><c:out value="${r.submittedShort}" /></div></td>
+                        <td data-label="Applicant"><c:out value="${r.applicantName}" /><div class="small text-muted-2">Booked <c:out value="${r.submittedShort}" /></div></td>
                         <td data-label="Activity &amp; venue"><span class="fw-semibold"><c:out value="${r.activityName}" /></span><div class="small"><span class="venue-code"><c:out value="${r.venueCode}" /></span> <c:out value="${r.venueName}" /></div></td>
                         <td data-label="Date &amp; time" class="when"><c:out value="${r.dayLabel}" /><div class="small text-muted-2"><c:out value="${r.timeRange}" /></div></td>
                         <td data-label="Pax" class="text-end"><c:out value="${r.expectedAttendees}" /></td>
-                        <td data-label="Check">
-                          <c:choose>
-                            <c:when test="${r.conflict}"><span class="flag flag-conflict"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i>Conflict</span></c:when>
-                            <c:otherwise><span class="flag flag-ok"><i class="bi bi-check-circle" aria-hidden="true"></i>Clear</span></c:otherwise>
-                          </c:choose>
-                        </td>
-                        <td data-label="Action" class="text-end"><a href="${ctx}/admin/requests?id=${r.id}" class="btn btn-sm btn-outline-primary">Review</a></td>
+                        <td data-label="Status"><span class="status-badge status-${r.statusCss}"><i class="bi ${r.statusIcon}" aria-hidden="true"></i><c:out value="${r.status}" /></span>
+                          <c:if test="${r.bookedByAdmin or r.cancelledByAdmin}"><span class="muted-reason">${r.cancelledByAdmin ? 'Cancelled by admin' : 'Booked by admin'}</span></c:if></td>
                       </tr>
                     </c:forEach>
                   </tbody>

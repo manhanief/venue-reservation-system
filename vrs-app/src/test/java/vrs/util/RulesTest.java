@@ -19,9 +19,9 @@ class RulesTest {
 
     @Test
     void overlapRuleMatchesTheSeedExample() {
-        // #7 (15:00-18:00) against approved #1 (14:00-17:00) -> clash
+        // A 15:00-18:00 booking against approved #1 (14:00-17:00) -> clash
         assertTrue(BusySlot.overlaps(t("15:00"), t("18:00"), t("14:00"), t("17:00")));
-        // Touching ranges do not clash
+        // Touching ranges do not clash: #13 (17:00-20:00) right after #1
         assertFalse(BusySlot.overlaps(t("17:00"), t("20:00"), t("14:00"), t("17:00")));
         assertFalse(BusySlot.overlaps(t("12:00"), t("14:00"), t("14:00"), t("17:00")));
         // Inside and around

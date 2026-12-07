@@ -1,6 +1,6 @@
 <%@ include file="/WEB-INF/jspf/init.jspf" %>
 <%-- 5.7 Users: account management by administrators (Flow 3e). There is no self-registration.
-     Attributes: users, allCount, q, role, sort, dir, keepParams, navPending; after a failed save:
+     Attributes: users, allCount, q, role, sort, dir, keepParams; after a failed save:
      userForm/userErrors/userAlert or resetUser/resetError, and openModal. --%>
 <c:set var="pageTitle" value="Users" />
 <c:set var="activeNav" value="users" />

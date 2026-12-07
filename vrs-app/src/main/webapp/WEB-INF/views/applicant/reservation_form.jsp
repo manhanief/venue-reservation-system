@@ -25,8 +25,8 @@
         <li class="breadcrumb-item active" aria-current="page">New reservation</li>
       </ol>
     </nav>
-    <h1>New reservation request</h1>
-    <p class="lead-sm">Tell the administrator what the venue is for. You can review everything before you submit.</p>
+    <h1>New booking</h1>
+    <p class="lead-sm">Tell us what the venue is for. You can review everything before you book.</p>
   </div>
 </header>
 
@@ -83,20 +83,20 @@
                       <span class="small text-muted-2" data-counter-for="purpose" aria-live="polite"></span>
                     </div>
                     <textarea class="form-control${not empty errors.purpose ? ' is-invalid' : ''}" id="purpose" name="purpose" rows="5"
-                              required minlength="20" maxlength="500" aria-describedby="purposeHelp"><c:out value="${purpose}" /></textarea>
-                    <div class="invalid-feedback"><c:out value="${empty errors.purpose ? 'Purpose must be 20 to 500 characters.' : errors.purpose}" /></div>
-                    <div id="purposeHelp" class="form-text">Describe the activity, who will attend and any special set-up needed.</div>
+                              required maxlength="500" data-min-letters="3" aria-describedby="purposeHelp"><c:out value="${purpose}" /></textarea>
+                    <div class="invalid-feedback"><c:out value="${empty errors.purpose ? 'Purpose needs at least 3 letters.' : errors.purpose}" /></div>
+                    <div id="purposeHelp" class="form-text">At least 3 letters, e.g. "Club meeting". Add who will attend or any set-up you need.</div>
                   </div>
 
                   <div class="d-flex gap-2 p-3 rounded-3 border bg-light small mb-4">
                     <i class="bi bi-info-circle text-primary" aria-hidden="true"></i>
-                    <div>After you submit, the request is saved with status <span class="status-badge status-pending"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Pending</span>.
-                      A pending request does <strong>not</strong> reserve the slot. The venue is booked only when an administrator approves it.</div>
+                    <div>When you book, the venue is reserved for you at once: the booking is <span class="status-badge status-approved"><i class="bi bi-check-circle" aria-hidden="true"></i>Approved</span>.
+                      An administrator may still cancel it if the venue is needed for an important event; you will see the reason in My Reservations.</div>
                   </div>
 
                   <div class="d-flex flex-wrap justify-content-between gap-2">
                     <a href="<c:out value='${detailUrl}' />" class="btn btn-light border"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back</a>
-                    <button type="submit" class="btn btn-primary">Review request<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></button>
+                    <button type="submit" class="btn btn-primary">Review booking<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></button>
                   </div>
                 </form>
               </div>
@@ -106,7 +106,7 @@
           <%-- ===================== Step 3: Review ===================== --%>
           <c:otherwise>
             <section class="vrs-card" aria-labelledby="reviewTitle">
-              <div class="vrs-card-head"><h2 id="reviewTitle" class="section-title"><span class="text-muted-2 fw-normal">Step 3 of 3 &middot;</span> Review your request</h2></div>
+              <div class="vrs-card-head"><h2 id="reviewTitle" class="section-title"><span class="text-muted-2 fw-normal">Step 3 of 3 &middot;</span> Review your booking</h2></div>
               <div class="p-3 p-md-4">
                 <dl class="summary-list mb-3">
                   <div><dt><i class="bi bi-building" aria-hidden="true"></i>Venue</dt><dd><c:out value="${venue.name}" /> <span class="venue-code ms-1"><c:out value="${venue.code}" /></span></dd></div>
@@ -115,7 +115,7 @@
                   <div><dt><i class="bi bi-people" aria-hidden="true"></i>Expected attendees</dt><dd><c:out value="${slot.attendees}" /> <span class="text-muted-2 fw-normal">of <c:out value="${venue.capacity}" /></span></dd></div>
                   <div><dt><i class="bi bi-card-heading" aria-hidden="true"></i>Activity name</dt><dd><c:out value="${activityName}" /></dd></div>
                   <div><dt><i class="bi bi-chat-left-text" aria-hidden="true"></i>Purpose</dt><dd class="fw-normal"><c:out value="${purpose}" /></dd></div>
-                  <div><dt><i class="bi bi-flag" aria-hidden="true"></i>Status after submit</dt><dd><span class="status-badge status-pending"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Pending</span></dd></div>
+                  <div><dt><i class="bi bi-flag" aria-hidden="true"></i>Status after booking</dt><dd><span class="status-badge status-approved"><i class="bi bi-check-circle" aria-hidden="true"></i>Approved</span></dd></div>
                 </dl>
                 <form id="reviewForm" action="${ctx}/reservations/new" method="post" class="d-flex flex-wrap justify-content-between gap-2">
                   <%@ include file="/WEB-INF/jspf/csrf.jspf" %>
@@ -123,7 +123,7 @@
                   <input type="hidden" name="activityName" value="<c:out value='${activityName}' />">
                   <input type="hidden" name="purpose" value="<c:out value='${purpose}' />">
                   <button type="submit" name="step" value="edit" class="btn btn-light border"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit details</button>
-                  <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#confirmModal"><i class="bi bi-send me-1" aria-hidden="true"></i>Submit request</button>
+                  <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#confirmModal"><i class="bi bi-send me-1" aria-hidden="true"></i>Book now</button>
                 </form>
               </div>
             </section>
@@ -132,7 +132,7 @@
               <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                   <div class="modal-header">
-                    <h2 class="modal-title fs-5" id="confirmTitle"><i class="bi bi-send-check text-primary me-2" aria-hidden="true"></i>Submit this request?</h2>
+                    <h2 class="modal-title fs-5" id="confirmTitle"><i class="bi bi-send-check text-primary me-2" aria-hidden="true"></i>Book this venue?</h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                   </div>
                   <div class="modal-body">
@@ -142,14 +142,14 @@
                       <li><i class="bi bi-calendar3 me-2 text-muted-2" aria-hidden="true"></i><c:out value="${slot.dateLabel}" />, <c:out value="${slot.timeLabel}" /></li>
                       <li><i class="bi bi-people me-2 text-muted-2" aria-hidden="true"></i><c:out value="${slot.attendees}" /> attendees</li>
                     </ul>
-                    <div class="alert alert-warning small mb-0 d-flex gap-2">
-                      <i class="bi bi-hourglass-split" aria-hidden="true"></i>
-                      <div>Your request will be <strong>Pending</strong> until an administrator approves or rejects it. You can cancel it later from My Reservations.</div>
+                    <div class="alert alert-success small mb-0 d-flex gap-2">
+                      <i class="bi bi-check-circle" aria-hidden="true"></i>
+                      <div>The time is checked once more, then your booking is <strong>Approved</strong> at once. You can cancel it later from My Reservations.</div>
                     </div>
                   </div>
                   <div class="modal-footer">
                     <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Go back</button>
-                    <button type="submit" form="reviewForm" name="step" value="submit" class="btn btn-primary"><i class="bi bi-check2 me-1" aria-hidden="true"></i>Yes, submit request</button>
+                    <button type="submit" form="reviewForm" name="step" value="submit" class="btn btn-primary"><i class="bi bi-check2 me-1" aria-hidden="true"></i>Yes, book it</button>
                   </div>
                 </div>
               </div>
@@ -172,7 +172,7 @@
               <div><dt><i class="bi bi-people" aria-hidden="true"></i>Attendees</dt><dd><c:out value="${slot.attendees}" /> <span class="small text-muted-2 fw-normal">/ <c:out value="${venue.capacity}" /> capacity</span></dd></div>
             </dl>
             <div class="result-box available py-2 px-3 mt-2 small">
-              <i class="bi bi-check-circle-fill text-success me-1" aria-hidden="true"></i>Available when you checked. It is checked again on submit.
+              <i class="bi bi-check-circle-fill text-success me-1" aria-hidden="true"></i>Available when you checked. It is checked again when you book.
             </div>
           </div>
         </aside>

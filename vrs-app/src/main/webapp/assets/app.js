@@ -55,6 +55,11 @@
     t.show();
   }
 
+  /** Number of letters; spaces, digits and symbols do not count (same rule as the server). */
+  function letterCount(text) {
+    return ((text || "").match(/\p{L}/gu) || []).length;
+  }
+
   function wireForms() {
     document.querySelectorAll("form.needs-validation").forEach((form) => {
       form.addEventListener("submit", (ev) => {
@@ -70,6 +75,10 @@
         form.querySelectorAll("[data-same-as]").forEach((el) => {
           const other = document.getElementById(el.dataset.sameAs);
           el.setCustomValidity(other && !other.closest(".d-none") && el.value !== other.value ? "mismatch" : "");
+        });
+        // data-min-letters="3": a text needs at least this many letters (e.g. Purpose)
+        form.querySelectorAll("[data-min-letters]").forEach((el) => {
+          el.setCustomValidity(el.value.trim() && letterCount(el.value) < Number(el.dataset.minLetters) ? "letters" : "");
         });
         // data-after-or-equal="otherId": this date must not be before the other one (report To >= From)
         form.querySelectorAll("[data-after-or-equal]").forEach((el) => {
@@ -205,7 +214,7 @@
     wireFillableModals();
     if (document.body.hasAttribute("data-autoprint")) setTimeout(() => window.print(), 400);
     document.querySelectorAll("[data-print]").forEach((btn) => btn.addEventListener("click", () => window.print()));
-    // A modal the server wants open again (e.g. Reject with a missing remark)
+    // A modal the server wants open again (e.g. Cancel with a missing reason)
     document.querySelectorAll(".modal[data-open-on-load]").forEach((m) => bootstrap.Modal.getOrCreateInstance(m).show());
     const flash = document.getElementById("flash");
     if (flash) toast(flash.dataset.text, flash.dataset.type);

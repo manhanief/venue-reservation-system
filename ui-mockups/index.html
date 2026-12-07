@@ -56,21 +56,21 @@
         <div class="vrs-card p-3 h-100">
           <div class="small-caps mb-2">Status colours (same on every screen)</div>
           <div class="d-flex flex-wrap gap-2 mb-3">
-            <span class="status-badge status-pending"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Pending</span>
             <span class="status-badge status-approved"><i class="bi bi-check-circle" aria-hidden="true"></i>Approved</span>
             <span class="status-badge status-rejected"><i class="bi bi-x-circle" aria-hidden="true"></i>Rejected</span>
             <span class="status-badge status-cancelled"><i class="bi bi-slash-circle" aria-hidden="true"></i>Cancelled</span>
           </div>
           <div class="small-caps mb-1">Business rule shown throughout</div>
-          <p class="small mb-0">Only <strong>Approved</strong> reservations and <strong>blocked periods</strong> take a slot; Pending does not.
-            Two times clash when <code>start &lt; other.end AND end &gt; other.start</code>. The check runs on availability, on submit and again on approval.</p>
+          <p class="small mb-0">A booking is <strong>Approved at once</strong> when the time is free; only Approved bookings and <strong>blocked periods</strong> take a slot.
+            Two times clash when <code>start &lt; other.end AND end &gt; other.start</code>. The check runs on availability and again, with the venue locked, when booking.
+            Rejected appears only in old history. An administrator can cancel a booking with a reason, or book for an applicant.</p>
         </div>
       </div>
       <div class="col-lg-5">
         <div class="vrs-card p-3 h-100 small">
           <div class="small-caps mb-2">How to use these mockups</div>
           <ul class="mb-0 ps-3">
-            <li>Data matches <code>csc584_database/seed.sql</code>; "today" is <strong>Sun, 15 Nov 2026</strong>.</li>
+            <li>Data matches <code>csc584_database/seed.sql</code>; "today" is <strong>Sun, 14 Nov 2027</strong>.</li>
             <li>Log in as <code>aina@student.example.edu.my</code> (applicant) or <code>huda.admin@staff.example.edu.my</code> (admin), password <code>Password123!</code>. There is no self-registration: administrators create accounts (5.7).</li>
             <li>Each screen has a <strong>Mockup state</strong> button (bottom left) to switch states. Add <code>?shot=1</code> to hide it.</li>
           </ul>
@@ -120,7 +120,7 @@
     </div>
 
     <!-- ===== Applicant journey ===== -->
-    <div class="journey-title" id="applicant"><i class="bi bi-person" aria-hidden="true"></i><h2>Applicant journey: find, check, request, track</h2></div>
+    <div class="journey-title" id="applicant"><i class="bi bi-person" aria-hidden="true"></i><h2>Applicant journey: find, check, book, track</h2></div>
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-4 story-row">
       <div class="col">
         <article class="vrs-card story-step">
@@ -159,7 +159,7 @@
           <a class="thumb" href="reservation_form.html"><img src="screenshots/5.3_reservation_form_details.png" alt="Reservation form, details step"></a>
           <div class="body">
             <div class="d-flex align-items-center gap-2"><span class="sec">5.3</span><h3>Reservation form</h3></div>
-            <p class="small mb-0">Three steps (slot, details, review); purpose counter; submit through a confirm modal; starts as Pending.</p>
+            <p class="small mb-0">Three steps (slot, details, review); purpose needs at least 3 letters (character counter); book through a confirm modal; Approved at once.</p>
             <ul class="states">
               <li><a href="reservation_form.html?state=servererror">Server error</a></li>
               <li><a href="reservation_form.html?state=review">Review</a></li>
@@ -175,9 +175,10 @@
           <a class="thumb" href="my_reservations.html?state=submitted"><img src="screenshots/5.4_my_reservations_submitted_toast.png" alt="My Reservations with success toast"></a>
           <div class="body">
             <div class="d-flex align-items-center gap-2"><span class="sec">5.4</span><h3>My Reservations</h3></div>
-            <p class="small mb-0">Status pills, search, sortable table with admin remarks; cancel only own upcoming Pending/Approved with a reason.</p>
+            <p class="small mb-0">Status pills, search, sortable table with notes; cancel only own upcoming Approved with a reason; shows "Cancelled by administrator" and the reason.</p>
             <ul class="states">
-              <li><a href="my_reservations.html?state=submitted">After submit</a></li>
+              <li><a href="my_reservations.html?state=submitted">After booking</a></li>
+              <li><a href="my_reservations.html?state=admincancel">Cancelled by admin</a></li>
               <li><a href="my_reservations.html?state=cancelerror">Cancel: reason required</a></li>
               <li><a href="my_reservations.html?state=cancelled">After cancel</a></li>
             </ul>
@@ -188,7 +189,7 @@
     </div>
 
     <!-- ===== Admin journey ===== -->
-    <div class="journey-title" id="admin"><i class="bi bi-person-gear" aria-hidden="true"></i><h2>Administrator journey: review, decide, manage, report</h2></div>
+    <div class="journey-title" id="admin"><i class="bi bi-person-gear" aria-hidden="true"></i><h2>Administrator journey: monitor, cancel or book, manage, report</h2></div>
     <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-4 story-row">
       <div class="col">
         <article class="vrs-card story-step">
@@ -196,7 +197,7 @@
           <a class="thumb" href="admin_dashboard.html"><img src="screenshots/5.5a_admin_dashboard.png" alt="Admin dashboard"></a>
           <div class="body">
             <div class="d-flex align-items-center gap-2"><span class="sec">5.5a</span><h3>Dashboard</h3></div>
-            <p class="small mb-0">KPI cards, latest pending requests with conflict flags, upcoming blocked periods.</p>
+            <p class="small mb-0">KPI cards (upcoming bookings first), latest bookings with status, upcoming blocked periods, "Book for a user" button.</p>
             <ul class="states"><li><a href="admin_dashboard.html?state=welcome">After login (toast)</a></li></ul>
             <div class="flowref"><i class="bi bi-diagram-2 me-1" aria-hidden="true"></i>Flow 3 &middot; steps 3.2&ndash;3.3</div>
           </div>
@@ -205,22 +206,38 @@
       <div class="col">
         <article class="vrs-card story-step">
           <span class="num">7</span>
-          <a class="thumb" href="admin_requests.html"><img src="screenshots/5.5b_admin_requests_conflict.png" alt="Pending requests with conflict check"></a>
+          <a class="thumb" href="admin_bookings.html"><img src="screenshots/5.5b_admin_bookings.png" alt="Upcoming bookings with Cancel buttons"></a>
           <div class="body">
-            <div class="d-flex align-items-center gap-2"><span class="sec">5.5b</span><h3>Requests</h3></div>
-            <p class="small mb-0">Pending list and detail panel with automatic conflict check; approve confirm or reject with required remarks.</p>
+            <div class="d-flex align-items-center gap-2"><span class="sec">5.5b</span><h3>Bookings</h3></div>
+            <p class="small mb-0">Upcoming Approved bookings, soonest first, with search; Cancel needs a reason the applicant will see.</p>
             <ul class="states">
-              <li><a href="admin_requests.html?state=clean">No conflict</a></li>
-              <li><a href="admin_requests.html?state=approve">Approve modal</a></li>
-              <li><a href="admin_requests.html?state=rejecterror">Reject: remarks required</a></li>
+              <li><a href="admin_bookings.html?state=cancel">Cancel modal</a></li>
+              <li><a href="admin_bookings.html?state=cancelerror">Cancel: reason required</a></li>
+              <li><a href="admin_bookings.html?state=cancelled">After cancel</a></li>
             </ul>
-            <div class="flowref"><i class="bi bi-diagram-2 me-1" aria-hidden="true"></i>Flow 3a &middot; steps 3a.1&ndash;3a.12</div>
+            <div class="flowref"><i class="bi bi-diagram-2 me-1" aria-hidden="true"></i>Flow 3a &middot; steps 3a.1&ndash;3a.9</div>
           </div>
         </article>
       </div>
       <div class="col">
         <article class="vrs-card story-step">
           <span class="num">8</span>
+          <a class="thumb" href="admin_book_for_user.html?state=clash"><img src="screenshots/5.5d_admin_book_for_user_clash.png" alt="Book for a user with a clash to replace"></a>
+          <div class="body">
+            <div class="d-flex align-items-center gap-2"><span class="sec">5.5d</span><h3>Book for a user</h3></div>
+            <p class="small mb-0">Book for any active applicant, approved at once. If the time is taken, the clashing bookings are listed and cancelled in the same step with one reason.</p>
+            <ul class="states">
+              <li><a href="admin_book_for_user.html">Time is free</a></li>
+              <li><a href="admin_book_for_user.html?state=clasherror">Clash: reason required</a></li>
+              <li><a href="admin_bookings.html?state=replaced">After booking</a></li>
+            </ul>
+            <div class="flowref"><i class="bi bi-diagram-2 me-1" aria-hidden="true"></i>Flow 3a &middot; steps 3a.10&ndash;3a.21</div>
+          </div>
+        </article>
+      </div>
+      <div class="col">
+        <article class="vrs-card story-step">
+          <span class="num">9</span>
           <a class="thumb" href="admin_venues.html"><img src="screenshots/5.6_admin_venues.png" alt="Venues and blocked periods"></a>
           <div class="body">
             <div class="d-flex align-items-center gap-2"><span class="sec">5.6</span><h3>Venues &amp; blocked periods</h3></div>
@@ -237,7 +254,7 @@
       </div>
       <div class="col">
         <article class="vrs-card story-step">
-          <span class="num">9</span>
+          <span class="num">10</span>
           <a class="thumb" href="admin_reports.html"><img src="screenshots/5.5c_admin_reports.png" alt="Reservation report"></a>
           <div class="body">
             <div class="d-flex align-items-center gap-2"><span class="sec">5.5c</span><h3>Reports</h3></div>
@@ -253,7 +270,7 @@
       </div>
       <div class="col">
         <article class="vrs-card story-step">
-          <span class="num">10</span>
+          <span class="num">11</span>
           <a class="thumb" href="admin_users.html"><img src="screenshots/5.7_admin_users.png" alt="User management"></a>
           <div class="body">
             <div class="d-flex align-items-center gap-2"><span class="sec">5.7</span><h3>Users</h3></div>
@@ -273,8 +290,8 @@
     <section class="vrs-card p-3 p-md-4 mt-4" aria-labelledby="meetTitle">
       <h2 id="meetTitle" class="section-title mb-3"><i class="bi bi-arrow-left-right text-primary me-2" aria-hidden="true"></i>Where the two journeys meet</h2>
       <div class="row g-3 small">
-        <div class="col-md-4"><strong>Submit &rarr; review.</strong> A request submitted in 5.3 appears as Pending in the admin's list (5.5b) and dashboard (5.5a).</div>
-        <div class="col-md-4"><strong>Decide &rarr; track.</strong> Approve or reject in 5.5b; the applicant sees the new status badge and the admin's remarks in 5.4.</div>
+        <div class="col-md-4"><strong>Book &rarr; see.</strong> A booking made in 5.3 is Approved at once and appears in the admin's Bookings list (5.5b) and dashboard (5.5a).</div>
+        <div class="col-md-4"><strong>Cancel or replace &rarr; track.</strong> When an admin cancels a booking (5.5b) or books over it (5.5d), the applicant sees "Cancelled by administrator" and the reason in 5.4.</div>
         <div class="col-md-4"><strong>Block &rarr; search.</strong> Blocked periods and deactivated venues set in 5.6 change what applicants can see and book in 5.2a/5.2b.</div>
       </div>
     </section>

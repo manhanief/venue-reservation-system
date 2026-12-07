@@ -3,13 +3,18 @@ package vrs.model;
 import java.time.LocalDateTime;
 import vrs.util.AppClock;
 
-/** A row of RESERVATIONS joined with its venue and (optional) admin decision remarks. */
+/** A row of RESERVATIONS joined with its venue and what an administrator did to it (RESERVATION_ACTIONS). */
 public class Reservation {
 
+    /** Bookings are Approved at once now; Pending and Rejected exist only in older history rows. */
     public static final String PENDING = "Pending";
     public static final String APPROVED = "Approved";
     public static final String REJECTED = "Rejected";
     public static final String CANCELLED = "Cancelled";
+
+    /* reservation_actions.action values */
+    public static final String ACTION_BOOKED = "Booked";
+    public static final String ACTION_CANCELLED = "Cancelled";
 
     private long id;
     private long userId;
@@ -24,6 +29,8 @@ public class Reservation {
     private String status;
     private String cancelReason;
     private String adminRemarks;
+    private boolean bookedByAdmin;
+    private boolean cancelledByAdmin;
 
     /* Filled by the admin queries */
     private String applicantName;
@@ -32,7 +39,6 @@ public class Reservation {
     private int venueCapacity;
     private boolean venueActive = true;
     private LocalDateTime createdAt;
-    private boolean conflict;
 
     public long getId() { return id; }
     public void setId(long id) { this.id = id; }
@@ -60,6 +66,12 @@ public class Reservation {
     public void setCancelReason(String cancelReason) { this.cancelReason = cancelReason; }
     public String getAdminRemarks() { return adminRemarks; }
     public void setAdminRemarks(String adminRemarks) { this.adminRemarks = adminRemarks; }
+    /** True when an administrator made this booking for the applicant. */
+    public boolean isBookedByAdmin() { return bookedByAdmin; }
+    public void setBookedByAdmin(boolean bookedByAdmin) { this.bookedByAdmin = bookedByAdmin; }
+    /** True when an administrator (not the applicant) cancelled this booking. */
+    public boolean isCancelledByAdmin() { return cancelledByAdmin; }
+    public void setCancelledByAdmin(boolean cancelledByAdmin) { this.cancelledByAdmin = cancelledByAdmin; }
 
     public String getApplicantName() { return applicantName; }
     public void setApplicantName(String applicantName) { this.applicantName = applicantName; }
@@ -73,9 +85,6 @@ public class Reservation {
     public void setVenueActive(boolean venueActive) { this.venueActive = venueActive; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-    /** True when the request overlaps an Approved reservation or a blocked period (admin lists). */
-    public boolean isConflict() { return conflict; }
-    public void setConflict(boolean conflict) { this.conflict = conflict; }
 
     /* ---------- display helpers used by the JSPs ---------- */
 
@@ -122,14 +131,26 @@ public class Reservation {
         }
     }
 
-    /** Cancel rule (Flow 2, step 2.29): upcoming AND Pending or Approved. Ownership is checked by the query. */
+    /** Cancel rule (Flow 2, step 2.29): upcoming AND Approved (or an old Pending row). Ownership is checked by the query. */
     public boolean isCancellable() {
         return (PENDING.equals(status) || APPROVED.equals(status)) && start.isAfter(AppClock.now());
     }
 
+    /** An administrator may cancel any upcoming Approved booking (Flow 3a). */
+    public boolean isAdminCancellable() {
+        return APPROVED.equals(status) && start.isAfter(AppClock.now());
+    }
+
+    /** JSON for the administrator's Cancel modal on the Bookings page (values escaped by vrs.util.Json). */
+    public String getAdminCancelJson() {
+        return vrs.util.Json.object("reservationId", String.valueOf(id),
+                "text:bid", "#" + id, "text:bactivity", activityName, "text:bwho", applicantName,
+                "text:bwhen", venueCode + " · " + getDayLabel() + " · " + getTimeRange());
+    }
+
     /** Short reason shown under a disabled Cancel button. */
     public String getCancelBlockReason() {
-        if (CANCELLED.equals(status)) return "Already cancelled";
+        if (CANCELLED.equals(status)) return cancelledByAdmin ? "Cancelled by administrator" : "Already cancelled";
         if (REJECTED.equals(status)) return "Rejected";
         if (!start.isAfter(AppClock.now())) return "Already past";
         return "";

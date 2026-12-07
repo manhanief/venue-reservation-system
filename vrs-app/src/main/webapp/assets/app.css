@@ -502,10 +502,12 @@ html:not(.is-shot) body[data-states] .vrs-footer { padding-bottom: 4rem; } /* ro
 .kpi-card .kpi-link { font-size: 0.85rem; font-weight: 600; text-decoration: none; margin-top: auto; padding-top: 0.4rem; }
 .kpi-card .kpi-link::after { content: ""; position: absolute; inset: 0; }   /* whole card clickable */
 .kpi-card:hover { box-shadow: 0 6px 22px rgba(15, 23, 42, 0.1); }
+.kpi-upcoming .kpi-icon { background: #efeaff; color: #5b3fd6; }
 .kpi-pending  .kpi-icon { background: #fff3cd; color: #997404; }
 .kpi-approved .kpi-icon { background: #d1e7dd; color: #146c43; }
 .kpi-venues   .kpi-icon { background: var(--vrs-primary-soft); color: var(--vrs-primary); }
 .kpi-blocked  .kpi-icon { background: #e9ecef; color: #495057; }
+.kpi-upcoming { border-top: 4px solid #7c5cff; }
 .kpi-pending { border-top: 4px solid var(--vrs-pending-dot); }
 .kpi-approved { border-top: 4px solid var(--vrs-approved-dot); }
 .kpi-venues { border-top: 4px solid var(--vrs-primary); }

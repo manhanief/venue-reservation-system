@@ -56,7 +56,7 @@
     </div>
     <a href="my_reservations.html" class="btn btn-outline-primary btn-sm">
       <i class="bi bi-calendar-check me-1" aria-hidden="true"></i>My Reservations
-      <span class="badge rounded-pill status-pending ms-1">2 pending</span>
+      <span class="badge rounded-pill status-approved ms-1">3 upcoming</span>
     </a>
   </div>
 </header>
@@ -68,7 +68,7 @@
     <ol class="how-steps mb-4" aria-label="How booking works">
       <li><span class="n" aria-hidden="true">1</span><div><strong>Find a venue</strong><span>Filter by keyword, size and date.</span></div></li>
       <li><span class="n" aria-hidden="true">2</span><div><strong>Check availability</strong><span>See the day's schedule and pick a free slot.</span></div></li>
-      <li><span class="n" aria-hidden="true">3</span><div><strong>Send your request</strong><span>An administrator approves or rejects it.</span></div></li>
+      <li><span class="n" aria-hidden="true">3</span><div><strong>Book it</strong><span>If the time is free, it is approved at once.</span></div></li>
     </ol>
 
     <section class="vrs-card filter-card mb-4" aria-labelledby="filterTitle">
@@ -91,9 +91,9 @@
         </div>
         <div class="col-6 col-lg-3">
           <label for="date" class="form-label">Date</label>
-          <input type="date" class="form-control" id="date" name="date" value="2026-11-20" min="2026-11-15"
-                 data-min-date="2026-11-15" aria-describedby="dateFeedback"
-                 data-invalid-state="invalid" data-state-value="invalid:2026-11-10">
+          <input type="date" class="form-control" id="date" name="date" value="2027-11-19" min="2027-11-14"
+                 data-min-date="2027-11-14" aria-describedby="dateFeedback"
+                 data-invalid-state="invalid" data-state-value="invalid:2027-11-09">
           <div id="dateFeedback" class="invalid-feedback">Date cannot be in the past.</div>
         </div>
         <div class="col-12 col-lg-2">
@@ -110,7 +110,7 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3" data-hide-state="empty">
       <p class="mb-0" aria-live="polite">
         <strong id="resultCount">5</strong> active venues &middot; availability shown for
-        <strong id="resultDate">Fri, 20 Nov 2026</strong>
+        <strong id="resultDate">Fri, 19 Nov 2027</strong>
       </p>
       <span class="small text-muted-2"><i class="bi bi-sort-alpha-down me-1" aria-hidden="true"></i>Sorted by venue name &middot; inactive venues are not listed</span>
     </div>
@@ -299,7 +299,7 @@
 
     function clear() {
       form.reset();
-      form.date.value = "2026-11-20";
+      form.date.value = "2027-11-19";
       form.classList.remove("was-validated");
       form.querySelectorAll(".is-invalid").forEach((el) => el.classList.remove("is-invalid"));
       VRS.handlers.filter();

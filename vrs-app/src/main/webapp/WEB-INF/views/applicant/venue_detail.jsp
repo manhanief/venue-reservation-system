@@ -98,7 +98,7 @@
               </c:if>
             </ul>
             <p class="small text-muted-2 mb-0 mt-3"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>
-              Only approved bookings and blocked periods take a slot. Pending requests are not shown because they do not block the venue.</p>
+              Booked times and blocked periods are shown here. Any other time between 08:00 and 22:00 is free to book.</p>
           </div>
         </section>
       </div>
@@ -181,7 +181,7 @@
                     <p class="mb-3 mt-1"><c:out value="${venue.name}" /> is free on <strong><c:out value="${slot.dateLabel}" />, <c:out value="${slot.timeLabel}" /></strong>
                       for <strong><c:out value="${slot.attendees}" /></strong> attendees (capacity <c:out value="${venue.capacity}" />).</p>
                     <a href="<c:out value='${bookUrl}' />" class="btn btn-success w-100"><i class="bi bi-arrow-right-circle me-1" aria-hidden="true"></i>Continue to booking</a>
-                    <p class="small text-muted-2 mb-0 mt-2">The slot is checked again when you submit and when an administrator approves.</p>
+                    <p class="small text-muted-2 mb-0 mt-2">The time is checked again when you book. If it is still free, the booking is approved at once.</p>
                   </div>
                 </c:when>
                 <c:otherwise>

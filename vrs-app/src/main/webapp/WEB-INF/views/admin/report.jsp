@@ -1,7 +1,7 @@
 <%@ include file="/WEB-INF/jspf/init.jspf" %>
 <%-- 5.5c Reservation report (Flow 3d, steps 3d.1–3d.7).
      Attributes: venueOptions, rows, total, approved, hours, pages, page, rangeFrom, rangeTo, filterLabel, errors,
-     venueId, status, from, to, q, sort, dir, print, keepParams, generated, navPending. --%>
+     venueId, status, from, to, q, sort, dir, print, keepParams, generated. --%>
 <c:set var="pageTitle" value="Reports" />
 <c:set var="activeNav" value="reports" />
 <c:set var="listPath" value="/admin/reports" />
@@ -58,7 +58,7 @@
           <label for="fStatus" class="form-label">Status</label>
           <select id="fStatus" name="status" class="form-select">
             <option value="">All statuses</option>
-            <c:forEach items="${['Pending', 'Approved', 'Rejected', 'Cancelled']}" var="s">
+            <c:forEach items="${['Approved', 'Cancelled', 'Rejected']}" var="s">
               <option ${status == s ? 'selected' : ''}><c:out value="${s}" /></option>
             </c:forEach>
           </select>

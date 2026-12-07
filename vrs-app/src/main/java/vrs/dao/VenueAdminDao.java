@@ -17,11 +17,11 @@ public class VenueAdminDao {
     private static final Map<String, String> SORTS = Map.of(
             "code", "v.venue_code", "name", "LOWER(v.venue_name)", "capacity", "v.capacity", "status", "v.is_active");
 
-    /** All venues (active and inactive) with the number of upcoming Pending requests of each. */
+    /** All venues (active and inactive) with the number of upcoming Approved bookings of each. */
     public List<Venue> findAll(String keyword, String sort, boolean asc, LocalDateTime now) throws SQLException {
         StringBuilder sql = new StringBuilder(
                 "SELECT v.venue_id, v.venue_code, v.venue_name, v.location, v.capacity, v.facilities, v.description, v.is_active, "
-              + "       (SELECT COUNT(*) FROM reservations r WHERE r.venue_id = v.venue_id AND r.status = 'Pending' AND r.start_at > ?) AS pending_upcoming "
+              + "       (SELECT COUNT(*) FROM reservations r WHERE r.venue_id = v.venue_id AND r.status = 'Approved' AND r.start_at > ?) AS upcoming_bookings "
               + "  FROM venues v");
         List<Object> params = new ArrayList<>();
         params.add(now);
@@ -41,7 +41,7 @@ public class VenueAdminDao {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Venue v = VenueDao.map(rs);
-                    v.setPendingUpcoming(rs.getInt("pending_upcoming"));
+                    v.setUpcomingBookings(rs.getInt("upcoming_bookings"));
                     out.add(v);
                 }
             }

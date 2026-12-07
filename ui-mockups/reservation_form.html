@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="assets/app.css">
 </head>
-<body data-states="default=Step 2: Details|servererror=Server-side validation error|review=Step 3: Review|confirm=Submit confirm modal">
+<body data-states="default=Step 2: Details|servererror=Server-side validation error|review=Step 3: Review|confirm=Book confirm modal">
 
 <!-- JSP: include /WEB-INF/jspf/navbar_applicant.jspf (active = venues) -->
 <nav class="navbar navbar-expand-lg navbar-light vrs-navbar">
@@ -52,8 +52,8 @@
         <li class="breadcrumb-item active" aria-current="page">New reservation</li>
       </ol>
     </nav>
-    <h1>New reservation request</h1>
-    <p class="lead-sm">Tell the administrator what the venue is for. You can review everything before you submit.</p>
+    <h1>New booking</h1>
+    <p class="lead-sm">Tell us what the venue is for. You can review everything before you book.</p>
   </div>
 </header>
 
@@ -92,8 +92,8 @@
             <form id="detailsForm" class="needs-validation" novalidate data-demo-submit="review" action="#" method="post">
               <input type="hidden" name="csrfToken" value="mockup-token">
               <input type="hidden" name="venueId" value="1">
-              <input type="hidden" name="startAt" value="2026-11-20T17:00">
-              <input type="hidden" name="endAt" value="2026-11-20T20:00">
+              <input type="hidden" name="startAt" value="2027-11-19T17:00">
+              <input type="hidden" name="endAt" value="2027-11-19T20:00">
               <input type="hidden" name="expectedAttendees" value="120">
 
               <div class="mb-3">
@@ -109,23 +109,23 @@
                   <label for="purpose" class="form-label">Purpose<span class="req" aria-hidden="true">*</span></label>
                   <span class="small text-muted-2" data-counter-for="purpose" aria-live="polite"></span>
                 </div>
-                <textarea class="form-control" id="purpose" name="purpose" rows="5" required minlength="20" maxlength="500"
+                <textarea class="form-control" id="purpose" name="purpose" rows="5" required maxlength="500" data-min-letters="3"
                           aria-describedby="purposeHelp" data-invalid-state="servererror"
-                          data-state-value="servererror:Club meeting.">Annual general meeting for Programming Club members: committee reports, election of the new committee and planning for next semester's activities.</textarea>
-                <div class="invalid-feedback" data-hide-state="servererror">Purpose must be 20 to 500 characters.</div>
-                <div class="invalid-feedback d-none" data-show-state="servererror"><i class="bi bi-server me-1" aria-hidden="true"></i>Purpose must be at least 20 characters (you entered 13).</div>
-                <div id="purposeHelp" class="form-text">Describe the activity, who will attend and any special set-up needed.</div>
+                          data-state-value="servererror:Hi">Annual general meeting for Programming Club members: committee reports, election of the new committee and planning for next semester's activities.</textarea>
+                <div class="invalid-feedback" data-hide-state="servererror">Purpose needs at least 3 letters.</div>
+                <div class="invalid-feedback d-none" data-show-state="servererror"><i class="bi bi-server me-1" aria-hidden="true"></i>Purpose needs at least 3 letters (you entered 2).</div>
+                <div id="purposeHelp" class="form-text">At least 3 letters, e.g. "Club meeting". Add who will attend or any set-up you need.</div>
               </div>
 
               <div class="d-flex gap-2 p-3 rounded-3 border bg-light small mb-4">
                 <i class="bi bi-info-circle text-primary" aria-hidden="true"></i>
-                <div>After you submit, the request is saved with status <span class="status-badge status-pending"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Pending</span>.
-                  A pending request does <strong>not</strong> reserve the slot. The venue is booked only when an administrator approves it.</div>
+                <div>When you book, the venue is reserved for you at once: the booking is <span class="status-badge status-approved"><i class="bi bi-check-circle" aria-hidden="true"></i>Approved</span>.
+                  An administrator may still cancel it if the venue is needed for an important event; you will see the reason in My Reservations.</div>
               </div>
 
               <div class="d-flex flex-wrap justify-content-between gap-2">
                 <a href="venue_detail.html?state=available" class="btn btn-light border"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back</a>
-                <button type="submit" class="btn btn-primary">Review request<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></button>
+                <button type="submit" class="btn btn-primary">Review booking<i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></button>
               </div>
             </form>
           </div>
@@ -133,20 +133,20 @@
 
         <!-- ===== Step 3: Review ===== -->
         <section id="reviewPanel" class="vrs-card d-none" aria-labelledby="reviewTitle" data-show-state="review confirm">
-          <div class="vrs-card-head"><h2 id="reviewTitle" class="section-title"><span class="text-muted-2 fw-normal">Step 3 of 3 &middot;</span> Review your request</h2></div>
+          <div class="vrs-card-head"><h2 id="reviewTitle" class="section-title"><span class="text-muted-2 fw-normal">Step 3 of 3 &middot;</span> Review your booking</h2></div>
           <div class="p-3 p-md-4">
             <dl class="summary-list mb-3">
               <div><dt><i class="bi bi-building" aria-hidden="true"></i>Venue</dt><dd>Lecture Hall A <span class="venue-code ms-1">DK-A01</span></dd></div>
-              <div><dt><i class="bi bi-calendar3" aria-hidden="true"></i>Date</dt><dd>Fri, 20 Nov 2026</dd></div>
+              <div><dt><i class="bi bi-calendar3" aria-hidden="true"></i>Date</dt><dd>Fri, 19 Nov 2027</dd></div>
               <div><dt><i class="bi bi-clock" aria-hidden="true"></i>Time</dt><dd>17:00 &ndash; 20:00 (3 hours)</dd></div>
               <div><dt><i class="bi bi-people" aria-hidden="true"></i>Expected attendees</dt><dd>120 <span class="text-muted-2 fw-normal">of 200</span></dd></div>
               <div><dt><i class="bi bi-card-heading" aria-hidden="true"></i>Activity name</dt><dd id="revActivity">Programming Club Annual General Meeting</dd></div>
               <div><dt><i class="bi bi-chat-left-text" aria-hidden="true"></i>Purpose</dt><dd id="revPurpose" class="fw-normal">Annual general meeting for Programming Club members: committee reports, election of the new committee and planning for next semester's activities.</dd></div>
-              <div><dt><i class="bi bi-flag" aria-hidden="true"></i>Status after submit</dt><dd><span class="status-badge status-pending"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Pending</span></dd></div>
+              <div><dt><i class="bi bi-flag" aria-hidden="true"></i>Status after booking</dt><dd><span class="status-badge status-approved"><i class="bi bi-check-circle" aria-hidden="true"></i>Approved</span></dd></div>
             </dl>
             <div class="d-flex flex-wrap justify-content-between gap-2">
               <button type="button" class="btn btn-light border" id="editDetails"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit details</button>
-              <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#confirmModal"><i class="bi bi-send me-1" aria-hidden="true"></i>Submit request</button>
+              <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#confirmModal"><i class="bi bi-send me-1" aria-hidden="true"></i>Book now</button>
             </div>
           </div>
         </section>
@@ -162,12 +162,12 @@
           <div class="p-3">
             <dl class="summary-list">
               <div><dt><i class="bi bi-building" aria-hidden="true"></i>Venue</dt><dd>Lecture Hall A<br><span class="venue-code">DK-A01</span></dd></div>
-              <div><dt><i class="bi bi-calendar3" aria-hidden="true"></i>Date</dt><dd>Fri, 20 Nov 2026</dd></div>
+              <div><dt><i class="bi bi-calendar3" aria-hidden="true"></i>Date</dt><dd>Fri, 19 Nov 2027</dd></div>
               <div><dt><i class="bi bi-clock" aria-hidden="true"></i>Time</dt><dd>17:00 &ndash; 20:00<br><span class="small text-muted-2 fw-normal">3 hours</span></dd></div>
               <div><dt><i class="bi bi-people" aria-hidden="true"></i>Attendees</dt><dd>120 <span class="small text-muted-2 fw-normal">/ 200 capacity</span></dd></div>
             </dl>
             <div class="result-box available py-2 px-3 mt-2 small">
-              <i class="bi bi-check-circle-fill text-success me-1" aria-hidden="true"></i>Available when you checked. It is checked again on submit.
+              <i class="bi bi-check-circle-fill text-success me-1" aria-hidden="true"></i>Available when you checked. It is checked again when you book.
             </div>
           </div>
         </aside>
@@ -176,29 +176,29 @@
   </div>
 </main>
 
-<!-- ===== Submit confirm modal (Bootstrap modal, not browser confirm()) ===== -->
+<!-- ===== Book confirm modal (Bootstrap modal, not browser confirm()) ===== -->
 <div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmTitle" aria-hidden="true" data-modal-state="confirm">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h2 class="modal-title fs-5" id="confirmTitle"><i class="bi bi-send-check text-primary me-2" aria-hidden="true"></i>Submit this request?</h2>
+        <h2 class="modal-title fs-5" id="confirmTitle"><i class="bi bi-send-check text-primary me-2" aria-hidden="true"></i>Book this venue?</h2>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <p class="mb-2"><strong>Programming Club Annual General Meeting</strong></p>
         <ul class="list-unstyled small mb-3">
           <li><i class="bi bi-building me-2 text-muted-2" aria-hidden="true"></i>Lecture Hall A (DK-A01)</li>
-          <li><i class="bi bi-calendar3 me-2 text-muted-2" aria-hidden="true"></i>Fri, 20 Nov 2026, 17:00&ndash;20:00</li>
+          <li><i class="bi bi-calendar3 me-2 text-muted-2" aria-hidden="true"></i>Fri, 19 Nov 2027, 17:00&ndash;20:00</li>
           <li><i class="bi bi-people me-2 text-muted-2" aria-hidden="true"></i>120 attendees</li>
         </ul>
-        <div class="alert alert-warning small mb-0 d-flex gap-2">
-          <i class="bi bi-hourglass-split" aria-hidden="true"></i>
-          <div>Your request will be <strong>Pending</strong> until an administrator approves or rejects it. You can cancel it later from My Reservations.</div>
+        <div class="alert alert-success small mb-0 d-flex gap-2">
+          <i class="bi bi-check-circle" aria-hidden="true"></i>
+          <div>The time is checked once more, then your booking is <strong>Approved</strong> at once. You can cancel it later from My Reservations.</div>
         </div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Go back</button>
-        <a href="my_reservations.html?state=submitted" class="btn btn-primary"><i class="bi bi-check2 me-1" aria-hidden="true"></i>Yes, submit request</a>
+        <a href="my_reservations.html?state=submitted" class="btn btn-primary"><i class="bi bi-check2 me-1" aria-hidden="true"></i>Yes, book it</a>
       </div>
     </div>
   </div>

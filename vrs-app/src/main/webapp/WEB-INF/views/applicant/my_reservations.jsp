@@ -32,18 +32,21 @@
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
       <ul class="nav status-pills gap-2" aria-label="Filter by status">
-        <c:forEach items="${['All', 'Pending', 'Approved', 'Rejected', 'Cancelled']}" var="s">
+        <c:forEach items="${counts}" var="cnt"><c:set var="s" value="${cnt.key}" />
           <c:url var="pillUrl" value="/my-reservations">
             <c:if test="${s != 'All'}"><c:param name="status" value="${s}" /></c:if>
             <c:if test="${not empty q}"><c:param name="q" value="${q}" /></c:if>
           </c:url>
           <c:set var="pillActive" value="${(s == 'All' and empty status) or s == status}" />
+          <%-- Rejected (and Pending) exist only in old history: show their filter only when there are such rows --%>
+          <c:if test="${(s != 'Rejected' and s != 'Pending') or cnt.value > 0 or pillActive}">
           <li class="nav-item">
             <a class="nav-link${pillActive ? ' active' : ''}" ${pillActive ? 'aria-current="page"' : ''} href="<c:out value='${pillUrl}' />">
               <c:if test="${s != 'All'}"><span class="status-dot" style="background:var(--vrs-${fn:toLowerCase(s)}-dot)"></span></c:if>
               <c:out value="${s}" /> <span class="count"><c:out value="${counts[s]}" /></span>
             </a>
           </li>
+          </c:if>
         </c:forEach>
       </ul>
       <form class="d-flex" action="${ctx}/my-reservations" method="get" role="search" style="max-width: 340px; width: 100%;">
@@ -63,7 +66,7 @@
           <div class="empty-state">
             <div class="empty-icon"><i class="bi bi-calendar-plus" aria-hidden="true"></i></div>
             <h2 class="h5 fw-bold">You have no reservations yet</h2>
-            <p class="text-muted-2 mb-3">Find a venue, check availability and send your first request.</p>
+            <p class="text-muted-2 mb-3">Find a venue, check availability and make your first booking.</p>
             <a class="btn btn-primary" href="${ctx}/venues"><i class="bi bi-search me-1" aria-hidden="true"></i>Find a venue</a>
           </div>
         </c:when>
@@ -83,7 +86,7 @@
                   <%@ include file="/WEB-INF/jspf/sort_th.jspf" %>
                   <c:set var="col" value="status" /><c:set var="colLabel" value="Status" /><c:set var="colCss" value="" />
                   <%@ include file="/WEB-INF/jspf/sort_th.jspf" %>
-                  <th scope="col">Admin remarks</th>
+                  <th scope="col">Notes</th>
                   <th scope="col" class="text-end">Action</th>
                 </tr>
               </thead>
@@ -97,10 +100,12 @@
                     <td data-label="Date & time" class="when"><c:out value="${r.dayLabel}" /><div class="small text-muted-2"><c:out value="${r.timeRange}" /></div></td>
                     <td data-label="Attendees" class="text-end"><c:out value="${r.expectedAttendees}" /></td>
                     <td data-label="Status"><span class="status-badge status-${r.statusCss}"><i class="bi ${r.statusIcon}" aria-hidden="true"></i><c:out value="${r.status}" /></span></td>
-                    <td data-label="Admin remarks" class="remarks">
+                    <td data-label="Notes" class="remarks">
                       <c:choose>
+                        <c:when test="${r.status == 'Cancelled' and r.cancelledByAdmin}"><span class="fw-semibold text-danger"><i class="bi bi-person-gear me-1" aria-hidden="true"></i>Cancelled by administrator:</span> <c:out value="${r.cancelReason}" /></c:when>
                         <c:when test="${r.status == 'Cancelled'}"><span class="fw-semibold text-body">Your reason:</span> <c:out value="${r.cancelReason}" /></c:when>
                         <c:when test="${not empty r.adminRemarks}"><i class="bi bi-chat-left-quote me-1" aria-hidden="true"></i><c:out value="${r.adminRemarks}" /></c:when>
+                        <c:when test="${r.bookedByAdmin}"><i class="bi bi-person-gear me-1" aria-hidden="true"></i>Booked for you by an administrator.</c:when>
                         <c:when test="${r.status == 'Pending'}">Waiting for administrator review.</c:when>
                         <c:otherwise>&mdash;</c:otherwise>
                       </c:choose>
